@@ -3275,6 +3275,23 @@ window.addEventListener('DOMContentLoaded', ()=>{ if(!window.__anclaSeccion) win
 .wrow:not(.es-archivo) + .wrow.es-archivo::before{font-size:calc(var(--t6) * .9) !important}
 .wsee-all{font-size:calc(var(--t5) * .8) !important}
 </style>
+<style>
+/* more projects que continua (Paula 2026-12-21): 8 nombres como mucho; el blur arranca en
+   Divino y KLIK y sigue en 2 marcas del logofolio. Al pasar el mouse la fila se aclara. */
+.wrow.es-archivo[data-project="divino"]{--o:.72;--b:.5px}
+.wrow.es-archivo[data-project="klik"]{--o:.48;--b:1.3px}
+.wrow.es-archivo:is([data-project="divino"],[data-project="klik"]) .wrow-head{opacity:var(--o);filter:blur(var(--b));transition:opacity .35s ease,filter .35s ease}
+@media(hover:hover){.wrow.es-archivo:is([data-project="divino"],[data-project="klik"]):hover .wrow-head{opacity:1;filter:none}}
+.wsigue-f{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr) minmax(0,.45fr) minmax(0,.7fr) minmax(0,2fr);column-gap:clamp(14px,2vw,32px);
+  align-items:baseline;padding:calc(clamp(16px,1.6vw,26px)*var(--k)) 0;border-top:1px solid rgba(255,255,255,.28);color:#fff;text-decoration:none;
+  opacity:var(--o);filter:blur(var(--b));transition:opacity .35s ease,filter .35s ease}
+.wsigue-f .wrow-name{font-size:calc(var(--t4) * .8) !important}
+.wsigue-f .wsigue-r{grid-column:5;color:rgba(255,255,255,.7);font-size:calc(var(--t5) * .8) !important}
+@media(hover:hover){.wsigue-f:hover{opacity:1;filter:none}}
+.wsigue-f:focus-visible{opacity:1;filter:none}
+#wgrid .wsigue + .wsee-all{margin-top:clamp(20px,2.4vw,44px) !important}
+@media(max-width:820px){.wsigue-f{grid-template-columns:minmax(0,1fr) auto}.wsigue-f .wsigue-r{grid-column:2}}
+</style>
 </head>
 <body>
   <div class="header-blur" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -3912,6 +3929,10 @@ window.addEventListener('DOMContentLoaded', ()=>{ if(!window.__anclaSeccion) win
           </div>
           <div class="wrow-fold"><div class="wrow-fold-inner"><div class="wrow-thumbs"></div></div></div>
         </article>
+        <!-- la lista sigue y se pierde en el negro: marcas del logofolio que no estan arriba (Paula 2026-12-21) -->
+        <div class="wsigue">
+          <a class="wsigue-f" href="logofolio.html" style="--o:.2;--b:2.9px;--k:.85"><span class="wrow-name">2001</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
+        </div>
         <a class="wsee-all" href="logofolio.html" data-es="// ver todos los proyectos →" data-it="// vedi tutti i progetti →" data-deu="// alle projekte ansehen →">// see all projects →</a>
       </div>
     </div>
@@ -5700,7 +5721,7 @@ arreglarViudasHero();
   if(!cursor || !window.matchMedia('(hover:hover) and (pointer:fine)').matches) return;
   const HOVER_SEL = 'a,button,[data-hover],input,textarea,select,[role="button"]';
   const PROJECT_SEL = '.wrow';
-  const LOGOFOLIO_SEL = '.logofolio-teaser';
+  const LOGOFOLIO_SEL = '.wsigue-f, .logofolio-teaser';
   document.addEventListener('mousemove', e=>{
     cursor.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0)`;
     // sin flag "ya se mostro una vez": si se saca el mouse de la ventana, mouseleave lo
@@ -6966,6 +6987,7 @@ arreglarViudasHero();
   if(!grid || !bts.length) return;
   function filtrar(f, animar){
     bts.forEach(b => { const on = b.dataset.f === f; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    const sigue = grid.querySelector('.wsigue'); if(sigue) sigue.style.display = f === 'vj' ? 'none' : '';   // son todas marcas
     const filas = [...grid.querySelectorAll('.wrow')];
     let primera = null;
     filas.forEach(r => {
