@@ -3146,6 +3146,116 @@ window.addEventListener('DOMContentLoaded', ()=>{ if(!window.__anclaSeccion) win
   html.ver-sv2 .sv2[hidden]{display:grid !important}
   html.ver-sv2 #svlList{display:none !important}
   @media(max-width:900px){ html.ver-sv2 .sv2[hidden]{display:block !important} }
+
+  /* ---------- RESUMEN DE SERVICIOS (video a sangre + indice que corre) ---------- */
+  /* z-index 11: el hero (z 10) se corria por encima de la primera linea del manifiesto y la cortaba */
+  .svr-wrap{position:relative;background:#000;z-index:11}
+  /* salida del manifiesto (Paula: "que vaya desapareciendo por linea con blur de a poco"): cada
+     renglon va envuelto en .mlw y el JS le pone blur+opacidad al acercarse al borde de arriba.
+     Es un envoltorio aparte porque GSAP ya usa opacity/filter de .ml-line para la entrada. */
+  .mlw{will-change:filter,opacity}
+  @media (max-width:760px){.mlw{display:contents}}
+  /* funde el borde de abajo del hero (Paula: "se sigue viendo cortado") */
+  .svr-wrap::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:35vh;z-index:1;pointer-events:none;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.55) 55%,#000)}
+  /* sticky no funciona aca (algun ancestro con overflow lo anula): el JS lo acompaña con translateY */
+  .svr-bg{position:absolute;left:0;right:0;top:0;height:100vh;height:100svh;overflow:hidden;z-index:0;will-change:transform;-webkit-mask-image:linear-gradient(transparent,#000 var(--svr-m,0%));mask-image:linear-gradient(transparent,#000 var(--svr-m,0%))}
+  /* Paula 2026-12-21: opcion 4 "pixelado -> nitido" pero "con algun threshold o algo q lo rompa byn":
+     el canvas dibuja el video en pixeles grandes y a 1 bit (blanco/negro con cortes de filas) y
+     se va limpiando hasta el video real a color. */
+  .svr-v{width:100%;height:100%;object-fit:cover;display:block;opacity:0}
+  .svr-wrap.svr-limpio .svr-v{opacity:1}
+  .svr-c{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:var(--svr-a,0)}
+  .svr-c.px{image-rendering:pixelated}
+  .svr-wrap.svr-limpio .svr-c{visibility:hidden}
+  .svr-pct{position:absolute;z-index:3;right:var(--gmargin);bottom:clamp(28px,4vw,70px);font:400 var(--t6)/1.4 "Geist Mono",monospace;color:#fff;opacity:calc(var(--svr-a,0) * (1 - var(--svr-o,0)));text-align:right;pointer-events:none}
+  .svr-pct b{font-weight:400;display:block;font-size:calc(var(--t6) * 3.2);font-family:"DigitalPaulaContact","Geist Mono",monospace;letter-spacing:.02em}
+  .svr-wrap section.blk.manifesto{background:transparent;z-index:2}
+  .svr{position:relative;z-index:2;height:100vh;height:100svh;min-height:560px;overflow:hidden}
+  .svr-l{opacity:var(--svr-o,0)}
+  .svr-bg::after,.svr-x{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--svr-o,0);background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.25) 52%,transparent 75%)}
+  .svr-l{position:absolute;z-index:2;left:var(--gmargin);bottom:clamp(28px,4vw,70px);list-style:none;margin:0;padding:0}
+  .svr-l li{position:relative;display:flex;align-items:baseline;gap:1.4vw;padding:.35vw 0;opacity:.38;transition:opacity .35s;cursor:pointer}
+  .svr-l li.on{opacity:1}
+  .svr-n{width:3.4em;font:400 var(--t6)/1 "Geist Mono",ui-monospace,monospace}
+  .svr-t{font-family:var(--disp);font-weight:700;letter-spacing:-.05em;font-size:var(--t2);line-height:1;white-space:nowrap}
+  .svr-p{position:absolute;left:calc(3.4em + 1.4vw);right:0;bottom:0;height:1px;background:#fff;transform:scaleX(0);transform-origin:left}
+  @media (max-width:760px){
+    .svr{height:auto;min-height:0;aspect-ratio:4/5}
+    .svr-bg::after{background:linear-gradient(0deg,rgba(0,0,0,.78),transparent 60%)}
+    .svr-l li{gap:10px;padding:3px 0}.svr-n{width:3.2em}.svr-p{left:calc(3.2em + 10px)}
+    .svr-t{font-size:clamp(26px,8vw,40px)}
+  }
+
+  /* FILTROS v2 (Paula: "ocupan mucho espacio los filtros"): a la derecha del titulo, en mono
+     chico con cantidad. Se ve con ?wf2 en la URL hasta que Paula lo apruebe. */
+  html.wf2 .wf-head{display:flex;justify-content:space-between;align-items:flex-end;gap:4vw}
+  html.wf2 .wf-head .work-title{margin-bottom:0}
+  html.wf2 .wfilt{margin:0 !important;padding:0 0 .6vw !important;border:0 !important;min-height:0 !important;height:auto !important}
+  html.wf2 .wfilt-q{display:none}
+  html.wf2 .wfilt-opts{display:flex;gap:2.2vw;justify-content:flex-end;flex-wrap:wrap}
+  html.wf2 .wfilt-b{font:400 var(--t6,13px)/1 "Geist Mono",monospace !important;letter-spacing:0 !important;text-transform:lowercase;filter:none !important;opacity:.45;color:#fff;background:none;border:0;padding:4px 0;cursor:pointer;transition:opacity .25s;transform:none !important}
+  html.wf2 .wfilt-b:hover{opacity:.8}
+  html.wf2 .wfilt-b.on{opacity:1}
+  html.wf2 .wfilt-b::before{content:"[ "}html.wf2 .wfilt-b::after{content:" " attr(data-n) " ]"}
+  html.wf2 .wfilt-b.on::before{content:"[\25CF  "}
+  @media (max-width:760px){html.wf2 .wf-head{flex-direction:column;align-items:flex-start;gap:14px}html.wf2 .wfilt-opts{justify-content:flex-start;gap:14px}}
+
+  /* señal de scroll en la portada (Paula: "q se sepa q el sitio va asi"): pixeles que caen */
+  .scue{position:fixed;left:50%;bottom:clamp(96px,11vh,130px);transform:translateX(-50%);z-index:40;display:flex;flex-direction:column;align-items:center;gap:8px;font:400 var(--t6)/1 "Geist Mono",monospace;color:#fff;pointer-events:none;transition:opacity .5s}
+  .scue.off{opacity:0}
+  .scue i{display:block;width:1px;height:38px;background:rgba(255,255,255,.25);position:relative;overflow:hidden}
+  .scue i::after{content:"";position:absolute;left:-2px;width:5px;height:5px;background:#fff;top:-6px;animation:scue 1.6s steps(8) infinite}
+  @keyframes scue{to{top:40px}}
+  @media (prefers-reduced-motion:reduce){.scue i::after{animation:none;top:16px}}
+
+  /* CURSOR "C" (Paula 2026-12-21: "que el mouse sea mas visible, se pierde" -> eligio punto +
+     anillo). Punto blanco exacto + anillo que lo persigue con retardo, los dos en "diferencia"
+     (blanco sobre oscuro, negro sobre claro). Sobre links el anillo se llena; sobre proyectos y
+     logofolio crece y sigue la etiqueta ENTER. La cruz vieja queda oculta. */
+  @media(hover:hover) and (pointer:fine){
+    .xcursor{mix-blend-mode:difference}
+    .xc-tick,.xc-dot,.xc-hover{display:none !important}
+    .xc-pt{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#fff;transition:transform .2s}
+    .xcursor.down .xc-pt{transform:scale(.6)}
+    .xring{position:fixed;top:0;left:0;z-index:9998;pointer-events:none;mix-blend-mode:difference;opacity:0;transition:opacity .2s}
+    .xring.on{opacity:1}
+    .xring i{position:absolute;left:-23px;top:-23px;width:46px;height:46px;border-radius:50%;border:1.5px solid #fff;
+      transition:transform .3s cubic-bezier(.2,.8,.2,1),background-color .25s}
+    .xring.hover i{transform:scale(1.6);background:#fff}
+    .xring.project i{transform:scale(2)}
+  }
+
+  /* ABOUT v2 */
+  section.blk.about-v2{position:relative;height:100vh;height:100svh;min-height:600px;padding:0 !important;overflow:hidden}
+  .about-v2 > :not(.ab2):not(.slabel){display:none !important}
+  .about-v2 .slabel{position:absolute;left:var(--gmargin);right:var(--gmargin);top:0;z-index:4}
+  .ab2{position:absolute;inset:0}
+  .ab2-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .ab2::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.75),transparent 55%);pointer-events:none}
+  .ab2-top{position:absolute;z-index:3;top:clamp(80px,12vh,130px);left:var(--gmargin);right:var(--gmargin);display:flex;justify-content:space-between;font:400 var(--t6)/1.4 "Geist Mono",monospace;color:#fff}
+  .ab2-name{position:absolute;z-index:3;left:var(--gmargin);right:var(--gmargin);bottom:calc(5vw + 64px);margin:0;font-family:"HelveticaNeueHeavy",var(--disp);font-weight:800;letter-spacing:-.065em;font-size:9.6vw;line-height:.82;text-transform:uppercase;color:#fff;mix-blend-mode:difference}
+  .ab2-tick{position:absolute;z-index:3;left:0;right:0;bottom:0;border-top:1px solid rgba(255,255,255,.3);overflow:hidden;white-space:nowrap;padding:16px 0}
+  .ab2-run{display:inline-block;animation:ab2corre 30s linear infinite}
+  .ab2-run span{margin-right:5vw;font:400 var(--t6)/1 "Geist Mono",monospace;color:#fff}
+  .ab2-run b{font:400 22px/1 "DigitalPaulaContact","Geist Mono",monospace;margin-right:.6em}
+  .ab2-run em{font-style:normal}.ab2-run em::before{content:"// "}
+  @keyframes ab2corre{to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion:reduce){.ab2-run{animation:none}}
+  @media (max-width:760px){section.blk.about-v2{height:auto;aspect-ratio:4/5;min-height:0}.ab2-name{font-size:13vw;bottom:70px}.ab2-top{top:64px}}
+
+  /* FILTROS v3: dentro de la barra "01 / selected work" (en lugar de ACTIVE 01/04). ?wf3 */
+  html.wf3 .wfilt{display:none}
+  html.wf3 #work .slabel .sl-right{display:none}
+  .wf3-bar{display:flex;gap:1.6vw;font:400 calc(var(--t6,12px) * 1.25)/1 "Geist Mono",monospace;text-transform:lowercase}
+  .wf3-bar button{all:unset;cursor:pointer;opacity:.5;transition:opacity .25s;color:#fff;padding:6px 10px;border:1px solid transparent}
+  .wf3-bar button:hover{opacity:.9;border-color:rgba(255,255,255,.3)}.wf3-bar button.on{opacity:1;background:#fff;color:#000}
+  .wf3-bar button sup{font-size:.75em;margin-left:.3em;vertical-align:super}
+  /* FILTROS v4: barra flotante abajo al centro mientras se ve Work. ?wf4 */
+  html.wf4 .wfilt{display:none}
+  .wf4-bar{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);z-index:60;display:flex;gap:4px;padding:5px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+  .wf4-bar.vis{transform:translate(-50%,0)}
+  .wf4-bar button{all:unset;cursor:pointer;padding:9px 14px;font:400 var(--t6,12px)/1 "Geist Mono",monospace;text-transform:lowercase;color:#fff;opacity:.55;transition:opacity .2s,background .2s}
+  .wf4-bar button:hover{opacity:.9}.wf4-bar button.on{opacity:1;background:#fff;color:#000}
 </style>
 
 <style>
@@ -3291,6 +3401,10 @@ window.addEventListener('DOMContentLoaded', ()=>{ if(!window.__anclaSeccion) win
 .wsigue-f{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr) minmax(0,.45fr) minmax(0,.7fr) minmax(0,2fr);column-gap:clamp(14px,2vw,32px);
   align-items:baseline;padding:clamp(16px,1.6vw,26px) 0;border-top:1px solid rgba(255,255,255,.28);color:#fff;text-decoration:none}
 .wsigue-f .wrow-name{font-size:calc(var(--t4) * .8) !important}
+.wsigue-f .wsigue-y{grid-column:3}.wsigue-f .wsigue-l{grid-column:4}.wsigue-f .wsigue-y,.wsigue-f .wsigue-l{color:rgba(255,255,255,.7);font-size:calc(var(--t5) * .8) !important}
+@media(max-width:820px){.wsigue-f .wsigue-y,.wsigue-f .wsigue-l{display:none}}
+.wsigue-f .wsigue-i{grid-column:2;color:rgba(255,255,255,.7);font-size:calc(var(--t5) * .8) !important}
+@media(max-width:820px){.wsigue-f .wsigue-i{display:none}}
 .wsigue-f .wsigue-r{grid-column:5;color:rgba(255,255,255,.7);font-size:calc(var(--t5) * .8) !important}
 @media(hover:hover){.mp-lista .wrow:hover .wrow-head,.wsigue-f:hover{opacity:1;filter:none}}
 .wsigue-f:focus-visible{opacity:1;filter:none}
@@ -3301,11 +3415,53 @@ window.addEventListener('DOMContentLoaded', ()=>{ if(!window.__anclaSeccion) win
 @media(hover:none){.mp-guia{display:none}}
 .lfx{-webkit-mask-image:linear-gradient(transparent,#000 110px);mask-image:linear-gradient(transparent,#000 110px)}
 </style>
+<style id="pre-css">
+/* PANTALLA DE CARGA (Paula 2026-12-21 eligio la "B": el ojo se abre). Linea que carga en el medio
+   segun lo que de verdad baja el header (letras + videos del ojo); al completar se abre como un
+   parpado. Una vez por sesion (sessionStorage), minimo 1.2 s, maximo 6 s. */
+#pre{position:fixed;inset:0;z-index:99999;pointer-events:all}
+#pre .pl{position:absolute;left:0;right:0;height:50.5%;background:#000;transition:transform 1.1s cubic-bezier(.75,0,.2,1)}
+#pre .pu{top:0}#pre .pd{bottom:0}
+#pre .pln{position:absolute;left:0;right:0;top:50%;height:1px;background:#fff;transform:scaleX(0);transform-origin:left;transition:opacity .35s}
+#pre .pn{position:absolute;right:clamp(20px,4.2vw,80px);top:calc(50% + 12px);font:400 12px/1 "Geist Mono",ui-monospace,monospace;color:#fff;transition:opacity .3s}
+#pre .pt{position:absolute;left:clamp(20px,4.2vw,80px);top:calc(50% + 12px);font:400 12px/1 "Geist Mono",ui-monospace,monospace;color:#fff;opacity:.55;transition:opacity .3s}
+#pre.abre .pu{transform:translateY(-100%)}#pre.abre .pd{transform:translateY(100%)}
+#pre.abre .pln,#pre.abre .pn,#pre.abre .pt{opacity:0}
+html.pre-on,html.pre-on body{overflow:hidden}
+</style>
 </head>
 <body>
+<div id="pre" aria-hidden="true"><div class="pl pu"></div><div class="pl pd"></div><div class="pln"></div><span class="pt">digitalpaula // portfolio 2026</span><span class="pn">000%</span></div>
+<script>
+(() => { const pre = document.getElementById('pre');
+  const forzar = (location.search.match(/[?&]pre=(\d+)/) || [])[1]; // ?pre=4000 la muestra siempre, con ese minimo (para revisar)
+  if (!forzar && sessionStorage.getItem('dp-pre')) { pre.remove(); return; }
+  document.documentElement.classList.add('pre-on');
+  const ln = pre.querySelector('.pln'), pn = pre.querySelector('.pn'), t0 = performance.now(), MIN = forzar ? +forzar : 1200, MAX = Math.max(6000, MIN);
+  let real = 0, shown = 0, listo = false;
+  const tareas = [];
+  const sumar = pr => tareas.push(pr.then(() => { hechas++; real = hechas / tareas.length; }, () => { hechas++; real = hechas / tareas.length; }));
+  let hechas = 0;
+  window.__preVideo = v => sumar(new Promise(r => { if (v.readyState >= 3) return r(); v.addEventListener('canplaythrough', r, {once:true}); v.addEventListener('loadeddata', () => setTimeout(r, 400), {once:true}); v.addEventListener('error', r, {once:true}); }));
+  sumar(new Promise(r => addEventListener('DOMContentLoaded', () => { document.querySelectorAll('.hero video').forEach(window.__preVideo); (document.fonts ? document.fonts.ready : Promise.resolve()).then(r); })));
+  sumar(new Promise(r => addEventListener('load', r, {once:true})));
+  function paso(){ const t = performance.now() - t0, techo = Math.min(1, t / MIN);
+    const meta = (listo ? 1 : Math.min(real, .96)) * Math.min(1, .25 + techo);
+    shown += (meta - shown) * .12; if (shown > .995) shown = 1;
+    ln.style.transform = 'scaleX(' + shown + ')'; pn.textContent = String(Math.round(shown * 100)).padStart(3, '0') + '%';
+    if (!listo && ((real >= 1 && t >= MIN) || t >= MAX)) listo = true;
+    if (listo && shown >= 1) return abrir();
+    setTimeout(paso, 16); }
+  function abrir(){ sessionStorage.setItem('dp-pre', '1'); setTimeout(() => { pre.classList.add('abre'); document.documentElement.classList.remove('pre-on'); if (window.__lenis) window.__lenis.start(); }, 150);
+    setTimeout(() => pre.remove(), 1400); }
+  paso();
+})();
+</script>
+<div class="scue" aria-hidden="true"><span data-es="scroll" data-it="scroll" data-deu="scroll">scroll</span><i></i></div>
   <div class="header-blur" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="xcursor" id="xcursor" aria-hidden="true">
     <div class="xc-inner">
+      <span class="xc-pt"></span>
       <span class="xc-tick xc-t"></span>
       <span class="xc-tick xc-b"></span>
       <span class="xc-tick xc-l"></span>
@@ -3351,7 +3507,7 @@ window.addEventListener('DOMContentLoaded', ()=>{ if(!window.__anclaSeccion) win
     <nav class="menu-items">
       <a href="#work" class="menu-item" data-idx="0"><span class="mi-txt">Work</span><span class="mi-sub" data-es="[ Portfolio ]" data-it="[ Portfolio ]" data-deu="[ Portfolio ]">[ Portfolio ]</span></a>
       <a href="logofolio.html" class="menu-item" data-idx="1"><span class="mi-txt">Logofolio</span></a>
-      <a href="#servicios" class="menu-item" data-idx="2" data-es="Servicios" data-it="Servizi" data-deu="Leistungen"><span class="mi-txt">Services</span></a>
+      <a href="#resumen" class="menu-item" data-idx="2" data-es="Servicios" data-it="Servizi" data-deu="Leistungen"><span class="mi-txt">Services</span></a>
       <a href="#about" class="menu-item" data-idx="3"><span class="mi-txt">About</span></a>
       <a href="#contacto" class="menu-item" data-idx="4" data-es="Contacto" data-it="Contatti" data-deu="Kontakt"><span class="mi-txt">Contact</span></a>
     </nav>
@@ -3403,7 +3559,7 @@ window.addEventListener('DOMContentLoaded', ()=>{ if(!window.__anclaSeccion) win
       <div class="hcopy hc-eyetag" data-es="OJO Y GUSTO&lt;br&gt;&lt;b&gt;POR EL DISEÑO.&lt;/b&gt;" data-it="OCCHIO E GUSTO&lt;br&gt;&lt;b&gt;PER IL DESIGN.&lt;/b&gt;" data-deu="AUGE &amp; GESPÜR&lt;br&gt;&lt;b&gt;FÜR DESIGN.&lt;/b&gt;">EYE &amp; TASTE<br><b>FOR DESIGN.</b></div>
       <div class="hcopy hc-svcs" data-es="&lt;b&gt;[ DESDE 2020 ]&lt;/b&gt; IDENTIDADES &lt;b&gt;VISUALES,&lt;/b&gt;&lt;br&gt;EXPERIENCIAS &lt;b&gt;DIGITALES&lt;/b&gt;, &lt;b&gt;MOTION&lt;/b&gt;,&lt;br&gt;VISUALES &lt;b&gt;EN VIVO&lt;/b&gt; &amp; MODELADO &lt;b&gt;3D&lt;/b&gt;" data-it="&lt;b&gt;[ DAL 2020 ]&lt;/b&gt; IDENTITÀ &lt;b&gt;VISIVE,&lt;/b&gt;&lt;br&gt;ESPERIENZE &lt;b&gt;DIGITALI&lt;/b&gt;, &lt;b&gt;MOTION&lt;/b&gt;,&lt;br&gt;VISUAL &lt;b&gt;LIVE&lt;/b&gt; &amp; MODELLAZIONE &lt;b&gt;3D&lt;/b&gt;" data-deu="&lt;b&gt;[ SEIT 2020 ]&lt;/b&gt; VISUELLE &lt;b&gt;IDENTITÄTEN,&lt;/b&gt;&lt;br&gt;DIGITALE &lt;b&gt;ERLEBNISSE&lt;/b&gt;, &lt;b&gt;MOTION&lt;/b&gt;,&lt;br&gt;LIVE &lt;b&gt;VISUALS&lt;/b&gt; &amp; &lt;b&gt;3D&lt;/b&gt;-MODELLING"><b>[ EST. 2020 ]</b> VISUAL <b>IDENTITIES,</b><br>DIGITAL <b>EXPERIENCES</b>, <b>MOTION</b>,<br>LIVE <b>VISUALS</b> &amp; <b>3D</b> MODELING</div>
       <a class="hcopy hc-role hlink hlink-abajo hlink-izq" href="#work"><span class="hlink-txt" data-es="&lt;i class='solo-mb'&gt;&lt;b&gt;DIRECTORA CREATIVA,&lt;/b&gt;&lt;/i&gt;&lt;b&gt;DISEÑADORA&lt;/b&gt; MULTIMEDIA &lt;br&gt;y &lt;b&gt;VJ&lt;/b&gt; &lt;span class='br'&gt;[ VISUALES EN VIVO ]&lt;/span&gt;" data-it="&lt;i class='solo-mb'&gt;&lt;b&gt;DIREZIONE CREATIVA,&lt;/b&gt;&lt;/i&gt;&lt;b&gt;DESIGNER&lt;/b&gt; MULTIMEDIALE &lt;br&gt;e &lt;b&gt;VJ&lt;/b&gt; &lt;span class='br'&gt;[ VISUAL LIVE ]&lt;/span&gt;" data-deu="&lt;i class='solo-mb'&gt;&lt;b&gt;CREATIVE DIRECTION,&lt;/b&gt;&lt;/i&gt;&lt;b&gt;MULTIMEDIA-DESIGNERIN&lt;/b&gt; &lt;br&gt;&amp; &lt;b&gt;VJ&lt;/b&gt; &lt;span class='br'&gt;[ LIVE VISUALS ]&lt;/span&gt;"><i class="solo-mb"><b>CREATIVE&nbsp;DIRECTOR,</b></i><b>MULTIMEDIA</b> DESIGNER <br>&amp; <b>VJ</b> <span class="br">[ LIVE VISUALS ]</span></span><span class="hlink-tag" aria-hidden="true" data-es="// ver mis trabajos" data-it="// vedi i miei lavori" data-deu="// meine arbeiten">// see my work</span></a>
-      <a class="hcopy hc-desc hlink hlink-abajo hlink-izq" href="#servicios"><span class="hlink-txt" data-es="Creo &lt;b&gt;brandings&lt;/b&gt;,&lt;i class='mbr'&gt;&lt;/i&gt; &lt;b&gt;experiencias digitales&lt;/b&gt;, &lt;span class='wide'&gt;&lt;b&gt;3D&lt;/b&gt;,&lt;/span&gt; &lt;b&gt;generativo&lt;/b&gt; y &lt;b&gt;motion&lt;/b&gt; &lt;span class='br'&gt;[ desde 2020 ]&lt;/span&gt;" data-it="Creo &lt;b&gt;brandings&lt;/b&gt;,&lt;i class='mbr'&gt;&lt;/i&gt; &lt;b&gt;esperienze digitali&lt;/b&gt;, &lt;span class='wide'&gt;&lt;b&gt;3D&lt;/b&gt;,&lt;/span&gt; &lt;b&gt;generativo&lt;/b&gt; e &lt;b&gt;motion&lt;/b&gt; &lt;span class='br'&gt;[ dal 2020 ]&lt;/span&gt;" data-deu="Ich erschaffe &lt;b&gt;Brandings&lt;/b&gt;,&lt;i class='mbr'&gt;&lt;/i&gt; &lt;b&gt;digitale Erlebnisse&lt;/b&gt;, &lt;span class='wide'&gt;&lt;b&gt;3D&lt;/b&gt;,&lt;/span&gt; &lt;b&gt;generativ&lt;/b&gt; &amp; &lt;b&gt;motion&lt;/b&gt; &lt;span class='br'&gt;[ seit 2020 ]&lt;/span&gt;">I create <b>brandings</b>,<i class="mbr"></i> <b>digital&nbsp;experiences</b>, <span class="wide"><b>3D</b>,</span> <b>generative</b> &amp; <b>motion</b> <span class="br">[ est. 2020 ]</span></span><span class="hlink-tag" aria-hidden="true" data-es="// ver mis servicios" data-it="// vedi i miei servizi" data-deu="// meine leistungen">// see my services</span></a>
+      <a class="hcopy hc-desc hlink hlink-abajo hlink-izq" href="#resumen"><span class="hlink-txt" data-es="Creo &lt;b&gt;brandings&lt;/b&gt;,&lt;i class='mbr'&gt;&lt;/i&gt; &lt;b&gt;experiencias digitales&lt;/b&gt;, &lt;span class='wide'&gt;&lt;b&gt;3D&lt;/b&gt;,&lt;/span&gt; &lt;b&gt;generativo&lt;/b&gt; y &lt;b&gt;motion&lt;/b&gt; &lt;span class='br'&gt;[ desde 2020 ]&lt;/span&gt;" data-it="Creo &lt;b&gt;brandings&lt;/b&gt;,&lt;i class='mbr'&gt;&lt;/i&gt; &lt;b&gt;esperienze digitali&lt;/b&gt;, &lt;span class='wide'&gt;&lt;b&gt;3D&lt;/b&gt;,&lt;/span&gt; &lt;b&gt;generativo&lt;/b&gt; e &lt;b&gt;motion&lt;/b&gt; &lt;span class='br'&gt;[ dal 2020 ]&lt;/span&gt;" data-deu="Ich erschaffe &lt;b&gt;Brandings&lt;/b&gt;,&lt;i class='mbr'&gt;&lt;/i&gt; &lt;b&gt;digitale Erlebnisse&lt;/b&gt;, &lt;span class='wide'&gt;&lt;b&gt;3D&lt;/b&gt;,&lt;/span&gt; &lt;b&gt;generativ&lt;/b&gt; &amp; &lt;b&gt;motion&lt;/b&gt; &lt;span class='br'&gt;[ seit 2020 ]&lt;/span&gt;">I create <b>brandings</b>,<i class="mbr"></i> <b>digital&nbsp;experiences</b>, <span class="wide"><b>3D</b>,</span> <b>generative</b> &amp; <b>motion</b> <span class="br">[ est. 2020 ]</span></span><span class="hlink-tag" aria-hidden="true" data-es="// ver mis servicios" data-it="// vedi i miei servizi" data-deu="// meine leistungen">// see my services</span></a>
       <div class="hcopy hc-foot-l"><b>Portfolio 2026</b>© digitalpaula</div>
       <div class="hcopy hc-foot-c" data-es="Con base en Argentina&lt;br&gt;&lt;b&gt;[ working worldwide&amp;nbsp;]&lt;/b&gt;" data-it="Con sede in Argentina&lt;br&gt;&lt;b&gt;[ working worldwide&amp;nbsp;]&lt;/b&gt;" data-deu="Ansässig in Argentinien&lt;br&gt;&lt;b&gt;[ working worldwide&amp;nbsp;]&lt;/b&gt;">Based in Argentina<br><b>[ working worldwide&nbsp;]</b></div>
       <div class="hcopy hc-foot-r"><a class="hlink hlink-arriba hlink-der" href="#contacto"><span class="hlink-txt" data-es="&lt;i class='cor'&gt;[ &lt;/i&gt;contactame&lt;i class='mbr'&gt;&lt;/i&gt;&lt;span class='tk'&gt; acá&lt;/span&gt;&lt;i class='cor'&gt; ]&lt;/i&gt;" data-it="&lt;i class='cor'&gt;[ &lt;/i&gt;scrivi&lt;i class='mbr'&gt;&lt;/i&gt;&lt;span class='tk'&gt; a me&lt;/span&gt;&lt;i class='cor'&gt; ]&lt;/i&gt;" data-deu="&lt;i class='cor'&gt;[ &lt;/i&gt;reden&lt;i class='mbr'&gt;&lt;/i&gt;&lt;span class='tk'&gt; wir?&lt;/span&gt;&lt;i class='cor'&gt; ]&lt;/i&gt;"><i class="cor">[ </i>let's<i class="mbr"></i><span class="tk"> talk</span><i class="cor"> ]</i></span><span class="hlink-tag" aria-hidden="true" data-es="// contacto" data-it="// contatti" data-deu="// kontakt">// contact</span></a></div>
@@ -3413,6 +3569,11 @@ window.addEventListener('DOMContentLoaded', ()=>{ if(!window.__anclaSeccion) win
     </div>
   </section>
 
+  <!-- MANIFESTO + RESUMEN comparten un video de fondo (Paula 2026-12-21: "el video detras del
+       manifiesto, oscuro y borroso"): .svr-bg es sticky y queda detras de las dos; al bajar hacia
+       #resumen se aclara y enfoca (JS "RESUMEN DE SERVICIOS"). -->
+  <div class="svr-wrap" id="svrWrap">
+  <div class="svr-bg" aria-hidden="true"><video class="svr-v" src="services/resumen.mp4" poster="services/resumen-poster.jpg" muted="" loop="" playsinline="" preload="none"></video><canvas class="svr-c px"></canvas><p class="svr-pct"><span data-es="// scrolleá para revelar" data-it="// scorri per rivelare" data-deu="// scrollen zum enthüllen">// scroll to reveal</span><b class="svr-pn">00%</b></p></div>
   <!-- ============ MANIFESTO ============ -->
   <section class="blk ink manifesto" id="manifesto">
     <div class="inner">
@@ -3423,6 +3584,20 @@ window.addEventListener('DOMContentLoaded', ()=>{ if(!window.__anclaSeccion) win
       </div>
     </div>
   </section>
+
+  <!-- ============ RESUMEN DE SERVICIOS (Paula 2026-12-21, opcion 1 "el indice corre con el video",
+       "ponela antes del portfolio"). services/resumen.mp4 = 4 bloques de 4 s en el orden de la lista
+       (lo arma D:/DIGITALPAULA/resumen_servicios/proceso/corte.py). Web Design queda afuera hasta SEMA.
+       Si cambia la cantidad de servicios o su duracion, tocar SVR_T / la lista aca abajo. ============ -->
+  <section class="svr" id="resumen" aria-label="Services">
+    <ul class="svr-l">
+        <li data-i="0"><span class="svr-n">[01]</span><span class="svr-t" data-es="VJ y Visuales en Vivo" data-it="VJ e Visual Live" data-deu="VJ &amp; Live Visuals">VJ &amp; Live Visuals</span><b class="svr-p"></b></li>
+        <li data-i="1"><span class="svr-n">[02]</span><span class="svr-t" data-es="Branding" data-it="Branding" data-deu="Branding">Branding</span><b class="svr-p"></b></li>
+        <li data-i="2"><span class="svr-n">[03]</span><span class="svr-t" data-es="Dirección Creativa" data-it="Direzione Creativa" data-deu="Kreativdirektion">Creative Direction</span><b class="svr-p"></b></li>
+        <li data-i="3"><span class="svr-n">[04]</span><span class="svr-t" data-es="3D y Motion" data-it="3D e Motion" data-deu="3D &amp; Motion">3D &amp; Motion</span><b class="svr-p"></b></li>
+    </ul>
+  </section>
+  </div>
 
   <!-- ============ WORK ============ -->
   <section class="blk ink" id="work" data-sl-sec="1">
@@ -3579,7 +3754,8 @@ window.addEventListener('DOMContentLoaded', ()=>{ if(!window.__anclaSeccion) win
           </div></div>
           <div class="wrow-cta" aria-hidden="true"><span class="wc-abrir" data-es="// tocá para ver" data-it="// tocca per vedere" data-deu="// tippen zum ansehen">// tap to see</span><span class="wc-entrar" data-es="// ver proyecto →" data-it="// vedi progetto →" data-deu="// projekt ansehen →">// view project →</span></div>
         </article>
-        <article class="wrow" data-project="pool-party-la8" data-cat="vj">
+        <!-- Paula 2026-12-21: "quitar la 8 de selected work" (oculta, no borrada) -->
+        <article class="wrow" data-project="pool-party-la8" data-cat="vj" hidden style="display:none">
           <div class="wrow-head">
             <div class="wrow-col wrow-col-client">
               <span class="wrow-k" data-es="Cliente" data-it="Cliente" data-deu="Kunde">Client</span>
@@ -3945,28 +4121,28 @@ window.addEventListener('DOMContentLoaded', ()=>{ if(!window.__anclaSeccion) win
           <div class="wrow-fold"><div class="wrow-fold-inner"><div class="wrow-thumbs"></div></div></div>
         </article>
         <div class="wsigue">
-          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">2001</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
-          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">Archivo Deportivo</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
-          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">Belvedere</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
-          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">Candela Mazzei</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
-          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">CoinXBet</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
-          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">CWE</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
-          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">DedicArte</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
-          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">Global Spain</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
-          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">Kimun</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
-          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">La Tercera</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
-          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">Lapa</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
-          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">Lunet</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
-          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">LV Lashes</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
-          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">Medicina China SF</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
-          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">Microblading Santa Fe</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
-          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">Ofiuras</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
-          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">ReclamAr</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
-          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">Scorpio</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
-          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">Shot Lab</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
-          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">Sicilian</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
-          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">Tierra</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
-          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">Velco</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
+          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">2001</span><span class="wrow-v wsigue-i" data-es="Visuales" data-it="Visual" data-deu="Visuals">Visuals</span><span class="wrow-v wsigue-y">2023</span><span class="wrow-v wsigue-l">Santa Fe</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
+          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">Archivo Deportivo</span><span class="wrow-v wsigue-i" data-es="Indumentaria" data-it="Abbigliamento" data-deu="Bekleidung">Clothing</span><span class="wrow-v wsigue-y">2024</span><span class="wrow-v wsigue-l">Argentina</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
+          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">Belvedere</span><span class="wrow-v wsigue-i" data-es="Inmobiliaria" data-it="Immobiliare" data-deu="Immobilien">Real Estate</span><span class="wrow-v wsigue-y">2021</span><span class="wrow-v wsigue-l">Santa Fe</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
+          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">Candela Mazzei</span><span class="wrow-v wsigue-i" data-es="Diseño de Moda" data-it="Fashion Designer" data-deu="Modedesign">Fashion Designer</span><span class="wrow-v wsigue-y">2026</span><span class="wrow-v wsigue-l">Santa Fe</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
+          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">CoinXBet</span><span class="wrow-v wsigue-i" data-es="Apuestas" data-it="Scommesse" data-deu="Glücksspiel">Gambling</span><span class="wrow-v wsigue-y">2025</span><span class="wrow-v wsigue-l">Santa Fe</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
+          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">CWE</span><span class="wrow-v wsigue-i" data-es="Estudio Jurídico" data-it="Studio Legale" data-deu="Kanzlei">Law Firm</span><span class="wrow-v wsigue-y">2023</span><span class="wrow-v wsigue-l">Santa Fe</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
+          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">DedicArte</span><span class="wrow-v wsigue-i" data-es="Velas" data-it="Candele" data-deu="Kerzen">Candles</span><span class="wrow-v wsigue-y">2024</span><span class="wrow-v wsigue-l">Santa Fe</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
+          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">Global Spain</span><span class="wrow-v wsigue-i" data-es="Consultora de Ciudadanía" data-it="Consulenza Cittadinanza" data-deu="Staatsbürgerschaftsberatung">Citizenship Consultant</span><span class="wrow-v wsigue-y">2024</span><span class="wrow-v wsigue-l">Argentina</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
+          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">Kimun</span><span class="wrow-v wsigue-i" data-es="Terapia Holística" data-it="Terapia Olistica" data-deu="Ganzheitliche Therapie">Holistic Therapy</span><span class="wrow-v wsigue-y">2021</span><span class="wrow-v wsigue-l">Santa Fe</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
+          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">La Tercera</span><span class="wrow-v wsigue-i" data-es="Farmacia" data-it="Farmacia" data-deu="Drogerie">Drugstore</span><span class="wrow-v wsigue-y">2026</span><span class="wrow-v wsigue-l">Santa Fe</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
+          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">Lapa</span><span class="wrow-v wsigue-i" data-es="Impresión 3D" data-it="Stampa 3D" data-deu="3D-Druck">3D Printing</span><span class="wrow-v wsigue-y">2024</span><span class="wrow-v wsigue-l">Santa Fe</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
+          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">Lunet</span><span class="wrow-v wsigue-i" data-es="Óptica" data-it="Ottica" data-deu="Optik">Optical</span><span class="wrow-v wsigue-y">2020</span><span class="wrow-v wsigue-l">San Carlos</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
+          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">LV Lashes</span><span class="wrow-v wsigue-i" data-es="Pestañas" data-it="Lash Artist" data-deu="Wimpernstylistin">Lash Artist</span><span class="wrow-v wsigue-y">2022</span><span class="wrow-v wsigue-l">Santa Fe</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
+          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">Medicina China SF</span><span class="wrow-v wsigue-i" data-es="Medicina China" data-it="Medicina Cinese" data-deu="Chinesische Medizin">Chinese Medicine</span><span class="wrow-v wsigue-y">2022</span><span class="wrow-v wsigue-l">Santa Fe</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
+          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">Microblading Santa Fe</span><span class="wrow-v wsigue-i" data-es="Belleza" data-it="Bellezza" data-deu="Beauty">Beauty</span><span class="wrow-v wsigue-y">2022</span><span class="wrow-v wsigue-l">Santa Fe</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
+          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">Ofiuras</span><span class="wrow-v wsigue-i" data-es="Banda" data-it="Band" data-deu="Band">Band</span><span class="wrow-v wsigue-y">2026</span><span class="wrow-v wsigue-l">Santa Fe</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
+          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">ReclamAr</span><span class="wrow-v wsigue-i" data-es="Legal Tech" data-it="Legal Tech" data-deu="Legal Tech">Legal Tech</span><span class="wrow-v wsigue-y">2026</span><span class="wrow-v wsigue-l">Santa Fe</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
+          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">Scorpio</span><span class="wrow-v wsigue-i" data-es="Productora" data-it="Produzioni" data-deu="Produktion">Productions</span><span class="wrow-v wsigue-y">2026</span><span class="wrow-v wsigue-l">Santa Fe</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
+          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">Shot Lab</span><span class="wrow-v wsigue-i" data-es="Productora" data-it="Produzioni" data-deu="Produktion">Productions</span><span class="wrow-v wsigue-y">2025</span><span class="wrow-v wsigue-l" data-es="España" data-it="Spagna" data-deu="Spanien">Spain</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
+          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">Sicilian</span><span class="wrow-v wsigue-i" data-es="Objetos Artesanales" data-it="Oggetti Artigianali" data-deu="Handgemachte Objekte">Handmade Objects</span><span class="wrow-v wsigue-y">2024</span><span class="wrow-v wsigue-l">Santa Fe</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
+          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">Tierra</span><span class="wrow-v wsigue-i" data-es="Indumentaria" data-it="Abbigliamento" data-deu="Bekleidung">Clothing</span><span class="wrow-v wsigue-y">2019</span><span class="wrow-v wsigue-l">Santa Fe</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
+          <a class="wsigue-f" href="logofolio.html"><span class="wrow-name">Velco</span><span class="wrow-v wsigue-i" data-es="Marca de Café" data-it="Marchio di Caffè" data-deu="Kaffeemarke">Coffee Brand</span><span class="wrow-v wsigue-y">2019</span><span class="wrow-v wsigue-l">Santa Fe</span><span class="wrow-v wsigue-r" data-es="Identidad de Marca" data-it="Brand Identity" data-deu="Brand Identity">Brand Identity</span></a>
         </div>
         </div></div>
         <a class="wsee-all" href="logofolio.html" data-es="// ver todos los proyectos →" data-it="// vedi tutti i progetti →" data-deu="// alle projekte ansehen →">// see all projects →</a>
@@ -4112,7 +4288,8 @@ window.addEventListener('DOMContentLoaded', ()=>{ if(!window.__anclaSeccion) win
   </a>
 
   <!-- ============ SERVICIOS ============ -->
-  <section class="blk ink" id="servicios" data-sl-sec="2">
+  <!-- Paula 2026-12-21: "esta de mas esto" -> oculta, la reemplaza #resumen (no borrada por si vuelve) -->
+  <section class="blk ink" id="servicios" data-sl-sec="2" hidden style="display:none">
     <div class="inner">
       <div class="slabel" data-sec="2">
         <span class="sl-left"><b>02</b><span class="sl-sep">/</span><span class="sl-name" data-es="Servicios" data-it="Servizi" data-deu="Leistungen">Services</span></span>
@@ -4360,10 +4537,20 @@ Gen-4.5"><img src="work/softwares/logo-31.svg" alt=""></div>
       </div></section>
 
   <!-- ============ ABOUT (ref YO-14.svg de Paula) ============ -->
-  <section class="blk ink about-hero" id="about" data-sl-sec="3">
+  <section class="blk ink about-hero about-v2" id="about" data-sl-sec="3">
     <div class="slabel" data-sec="3">
       <span class="sl-left"><b>03</b><span class="sl-sep">/</span><span class="sl-name" data-es="Sobre mí" data-it="Chi Sono" data-deu="Über mich">About</span></span>
       <span class="sl-right"><span data-es="ACTIVA" data-it="ATTIVA" data-deu="AKTIV">ACTIVE</span> <b class="sl-now">01</b><span class="sl-sep">/</span><b>04</b></span>
+    </div>
+    <!-- ABOUT v2 (Paula 2026-12-21 eligio la variante 2 de _test/about-variantes.html: "me encantaaa"):
+         su video de consola a pantalla completa (toma horizontal 4K de Season Closing, IMG_9017),
+         el nombre gigante encima y los numeros corriendo abajo. Lo de antes (foto, ojo, tabla de
+         datos) queda en el DOM pero oculto con .about-v2, por si se vuelve atras. -->
+    <div class="ab2">
+      <video class="ab2-v vid-io" src="about-consola-h.mp4" poster="about-consola-h-poster.jpg" muted="" loop="" playsinline="" preload="none" aria-hidden="true"></video>
+      <div class="ab2-top"><span><b>[</b> &amp; this is me <b>]</b></span><span data-es="santa fe, argentina" data-it="santa fe, argentina" data-deu="santa fe, argentinien">santa fe, argentina</span></div>
+      <h2 class="ab2-name">Paula Toniolo<br>Pellegrini</h2>
+      <div class="ab2-tick" aria-label="92 brand identities, 44 agency clients, 31 live shows, 7 years in design, 4 languages, 3 years in visuals"><div class="ab2-run" aria-hidden="true"><span><b>92</b><em data-es="identidades de marca" data-it="identità di marca" data-deu="markenidentitäten">brand identities</em></span><span><b>44</b><em data-es="clientes de agencia" data-it="clienti d’agenzia" data-deu="agenturkunden">agency clients</em></span><span><b>31</b><em data-es="shows en vivo" data-it="show dal vivo" data-deu="live-shows">live shows</em></span><span><b>07</b><em data-es="años en diseño" data-it="anni nel design" data-deu="jahre im design">years in design</em></span><span><b>04</b><em data-es="idiomas que hablo" data-it="lingue parlate" data-deu="gesprochene sprachen">languages spoken</em></span><span><b>03</b><em data-es="años en visuales" data-it="anni nei visual" data-deu="jahre in visuals">years in visuals</em></span><span><b>92</b><em data-es="identidades de marca" data-it="identità di marca" data-deu="markenidentitäten">brand identities</em></span><span><b>44</b><em data-es="clientes de agencia" data-it="clienti d’agenzia" data-deu="agenturkunden">agency clients</em></span><span><b>31</b><em data-es="shows en vivo" data-it="show dal vivo" data-deu="live-shows">live shows</em></span><span><b>07</b><em data-es="años en diseño" data-it="anni nel design" data-deu="jahre im design">years in design</em></span><span><b>04</b><em data-es="idiomas que hablo" data-it="lingue parlate" data-deu="gesprochene sprachen">languages spoken</em></span><span><b>03</b><em data-es="años en visuales" data-it="anni nei visual" data-deu="jahre in visuals">years in visuals</em></span></div></div>
     </div>
     <!-- video = el reel "Life's hard. Make it harder" de @digitalpaula_ SIN el texto (Paula lo
          exporto aparte: D:\DIGITALPAULAideo.mp4). Antes: reel de hand tracking (about-reel.mp4). Fuente: D:\identidades 2026\yop\hand track.mp4.
@@ -5490,6 +5677,54 @@ arreglarViudasHero();
     // los videos de la galeria de proyecto no existen al cargar: se crean recien al abrir
     // un proyecto, asi que el overlay los engancha a este mismo observador al renderizar.
     window.__observarVideo = v => vidIO.observe(v);
+    // RESUMEN DE SERVICIOS: el indice sigue al video (bloques de SVR_T s) y el hover/toque salta al servicio
+    (function(){
+      const box = document.getElementById('resumen'); if(!box) return;
+      const wrap = document.getElementById('svrWrap'), v = wrap.querySelector('video'), L = [...box.querySelectorAll('li')], P = L.map(l => l.querySelector('.svr-p')), SVR_T = 4;
+      let u = -1, vis = false;
+      L.forEach((l, i) => { const ir = () => { if(i === u) return; try{ v.currentTime = i*SVR_T + .02; }catch(e){} pinta(i); };
+        l.addEventListener('mouseenter', () => { if(matchMedia('(hover:hover)').matches) ir(); }); l.addEventListener('click', ir); });
+      function pinta(i){ u = i; L.forEach((l, j) => l.classList.toggle('on', j === i)); }
+      pinta(0);
+      v.addEventListener('timeupdate', () => { const i = Math.min(L.length-1, Math.floor((v.currentTime % (SVR_T*L.length))/SVR_T + .001)); if(i !== u) pinta(i); });
+      // video de fondo: oscuro y borroso detras del manifiesto, nitido cuando #resumen llena la pantalla
+      const bg = wrap.querySelector('.svr-bg');
+      // Paula: "q cuando scrollear vj aparezca si o si primero": mientras se revela queda quieto en el
+      // cuadro 0 (VJ) y arranca recien cuando el video queda limpio; al salir de pantalla vuelve a 0.
+      if (innerWidth < 900 || (navigator.connection && navigator.connection.saveData)) v.src = 'services/resumen-720.mp4';
+      v.preload = 'auto';
+      let corriendo = false;
+      const control = q => { if (q > .9) { if (!corriendo) { corriendo = true; v.play().catch(()=>{}); } }
+        else if (corriendo || v.currentTime > .05) { corriendo = false; v.pause(); try { v.currentTime = 0; } catch(e){} } };
+      const cv = wrap.querySelector('.svr-c'), cx = cv.getContext('2d', {willReadFrequently:true}), pn = wrap.querySelector('.svr-pn');
+      let Q = 0, filas = new Float32Array(0), tf = 0;
+      // un cuadro del efecto: pixel grande + 1 bit con filas corridas, se limpia con Q
+      function pinta1(){ if(Q > .985 || v.readyState < 2) return; const W = cv.clientWidth, H = cv.clientHeight; if(!W) return;
+        const d = Q, px = Math.max(1, 70*Math.pow(1-d, 2)), w = Math.max(8, Math.min(640, Math.round(W/px))), h = Math.max(5, Math.round(w*H/W));
+        if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; } cv.classList.toggle('px', px >= 3);
+        const vw = v.videoWidth, vh = v.videoHeight, cr = w/h; let sw = vw, sh = vh, sx = 0, sy = 0;
+        if(vw/vh > cr){ sw = vh*cr; sx = (vw-sw)/2; } else { sh = vw/cr; sy = (vh-sh)/2; }
+        cx.drawImage(v, sx, sy, sw, sh, 0, 0, w, h);
+        const T = 1 - Math.max(0, Math.min(1, (d-.5)/.4)), B = .3 + .7*d; if(T <= 0 && B >= .999) return;
+        const now = performance.now(); if(filas.length !== h || now - tf > 420){ tf = now; filas = new Float32Array(h); let y = 0;
+          while(y < h){ const n = 1 + (Math.random()*h*.06|0); const sh2 = Math.random() < .22 ? (Math.random()-.5)*w*.18 : 0; for(let j = 0; j < n && y < h; j++, y++) filas[y] = sh2; } }
+        const im = cx.getImageData(0, 0, w, h), a = im.data, o = new Uint8ClampedArray(a.length), thr = 118 + 18*Math.sin(now/1400);
+        for(let y = 0; y < h; y++){ const off = Math.round(filas[y]*T);
+          for(let x = 0; x < w; x++){ let xs = x - off; xs = xs < 0 ? xs + w : xs >= w ? xs - w : xs; const i = (y*w + x)*4, j = (y*w + xs)*4;
+            const r = a[j], g = a[j+1], b2 = a[j+2], bw = (.3*r + .59*g + .11*b2) > thr ? 255 : 0;
+            o[i] = (r + (bw-r)*T)*B; o[i+1] = (g + (bw-g)*T)*B; o[i+2] = (b2 + (bw-b2)*T)*B; o[i+3] = 255; } }
+        im.data.set(o); cx.putImageData(im, 0, 0); }
+      const vista = () => { const r = wrap.getBoundingClientRect(); bg.style.transform = 'translate3d(0,' + Math.max(0, Math.min(r.height - bg.offsetHeight, -r.top)) + 'px,0)';
+        const t = box.getBoundingClientRect().top, p = Math.max(0, Math.min(1, 1 - t/innerHeight)), q = p*p*(3-2*p);
+        Q = q; control(q); wrap.classList.toggle('svr-limpio', q > .985); pn.textContent = String(Math.round(q*100)).padStart(2,'0') + '%'; if(!vis) pinta1();
+        wrap.style.setProperty('--svr-m', (Math.max(0, Math.min(1, r.top / innerHeight)) * 70).toFixed(1) + '%');
+        wrap.style.setProperty('--svr-a', Math.max(0, Math.min(1, (p-.45)/.3)).toFixed(3)); // el manifiesto queda sobre negro limpio; el pixelado arranca cuando asoman los servicios
+        wrap.style.setProperty('--svr-o', Math.max(0, Math.min(1, (p-.55)/.35)).toFixed(3)); };
+      addEventListener('scroll', vista, {passive:true}); addEventListener('resize', vista); if(window.__lenis) window.__lenis.on('scroll', vista); vista();
+      new IntersectionObserver(e => { const antes = vis; vis = e[0].isIntersecting; if(vis && !antes) requestAnimationFrame(k); }).observe(wrap);
+      function k(){ if(!vis) return; pinta1(); const t = v.currentTime % (SVR_T*L.length), i = Math.min(L.length-1, Math.floor(t/SVR_T + .001));
+        if(i !== u) pinta(i); P.forEach((p, j) => p.style.transform = 'scaleX(' + (j === i ? Math.min(1, t/SVR_T - i) : 0) + ')'); requestAnimationFrame(k); }
+    })();
   }
 
   // 1.7) franja de logos de SOFTWARES: YA NO es un CSS @keyframes — Paula noto que el
@@ -5790,6 +6025,14 @@ arreglarViudasHero();
   });
   document.addEventListener('mouseup', ()=> cursor.classList.remove('down'));
   document.addEventListener('mouseleave', ()=> cursor.classList.remove('on'));
+  // anillo que persigue al punto (cursor "C")
+  const ring = document.createElement('div'); ring.className = 'xring'; ring.setAttribute('aria-hidden','true'); ring.innerHTML = '<i></i>'; document.body.appendChild(ring);
+  let mx = -100, my = -100, rx = -100, ry = -100;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; ring.classList.add('on');
+    ring.classList.toggle('hover', cursor.classList.contains('hover'));
+    ring.classList.toggle('project', cursor.classList.contains('project') || cursor.classList.contains('logofolio')); });
+  document.addEventListener('mouseleave', () => ring.classList.remove('on'));
+  (function seguir(){ rx += (mx - rx) * .18; ry += (my - ry) * .18; ring.style.transform = 'translate3d(' + rx + 'px,' + ry + 'px,0)'; requestAnimationFrame(seguir); })();
 })();
 
 /* ---------- idiomas ocultos en el hero (el logo hace de "volver al inicio"), aparecen
@@ -6809,7 +7052,7 @@ arreglarViudasHero();
        492 > Malika > Camalote > Boota > Yotto, asi que "siguiente proyecto" mandaba a
        cualquier lado. Leyendo las filas del DOM el recorrido es siempre el que se ve en
        la pagina, y reordenar la grilla manana no obliga a tocar nada aca. */
-    const ids = [...grid.querySelectorAll('.wrow')].map(r=> r.dataset.project);
+    const ids = [...grid.querySelectorAll('.wrow:not([hidden])')].map(r=> r.dataset.project);
     const nextId = ids[(ids.indexOf(id)+1) % ids.length];
     if(ids.length > 1){
       nextEl.hidden = false;
@@ -7388,4 +7631,52 @@ arreglarViudasHero();
 })();
 </script>
 <script src="sound.js" defer></script>
+<script>
+/* FILTROS v2: solo con ?wf2 (propuesta) */
+(() => { if (!/[?&]wf2/.test(location.search)) return;
+  document.documentElement.classList.add('wf2');
+  const h = document.querySelector('.work-title'), f = document.querySelector('.wfilt'); if (!h || !f) return;
+  const d = document.createElement('div'); d.className = 'wf-head'; h.parentNode.insertBefore(d, h); d.appendChild(h); d.appendChild(f);
+  const rows = [...document.querySelectorAll('#wgrid .wrow')];
+  f.querySelectorAll('.wfilt-b').forEach(b => { const k = b.dataset.f; b.dataset.n = String(rows.filter(r => k === 'all' || (r.dataset.cat || '').split(/\s+/).includes(k)).length).padStart(2, '0'); });
+  const o = f.querySelector('.wfilt-opts'), all = f.querySelector('[data-f="all"]'); if (all) o.prepend(all);
+})();
+</script>
+<script>
+/* corte hero -> manifiesto (Paula: "el corte este quedo horrible"): el hero tiene z-index 10 y
+   blur al irse, su borde de abajo cortaba seco. Mientras sale, su parte de abajo se funde a negro. */
+(() => { const h = document.querySelector('section.hero'); if(!h) return;
+  const f = () => { const r = h.getBoundingClientRect(), k = Math.max(0, Math.min(1, -r.top / (r.height*.35)));
+    const m = k > 0 ? 'linear-gradient(#000 ' + (100 - 55*k).toFixed(1) + '%, transparent 100%)' : 'none';
+    h.style.webkitMaskImage = m; h.style.maskImage = m; };
+  addEventListener('scroll', f, {passive:true}); if(window.__lenis) window.__lenis.on('scroll', f); f(); })();
+</script>
+<script>(() => { const c = document.querySelector('.scue'); if(!c) return; const f = () => c.classList.toggle('off', scrollY > 60); addEventListener('scroll', f, {passive:true}); f(); })();</script>
+<script>
+/* manifiesto: cada renglon se desvanece con blur, de a uno, al llegar arriba */
+(() => { const ls = [...document.querySelectorAll('.manifesto .ml-line')]; if(!ls.length) return;
+  const ws = ls.map(l => { const w = document.createElement('div'); w.className = 'mlw'; l.parentNode.insertBefore(w, l); w.appendChild(l); return w; });
+  const f = () => { if(innerWidth <= 760) return; const H = innerHeight;
+    ws.forEach(w => { const t = w.getBoundingClientRect().top, k = Math.max(0, Math.min(1, (H*.42 - t) / (H*.3)));
+      w.style.filter = k ? 'blur(' + (k*24).toFixed(1) + 'px)' : ''; w.style.opacity = k ? (1 - k).toFixed(3) : ''; w.style.transform = k ? 'translateY(' + (-k*14).toFixed(1) + 'px)' : ''; }); };
+  addEventListener('scroll', f, {passive:true}); addEventListener('resize', f); if(window.__lenis) window.__lenis.on('scroll', f); f(); })();
+</script>
+<script>
+/* FILTROS v3 / v4 (propuestas): reusan los botones originales (.wfilt-b) por click */
+(() => { if(/[?&]wf2/.test(location.search)) return; const m = location.search.match(/[?&]wf([34])/); const v = m ? m[1] : '3'; // Paula 2026-12-21 eligio la v3 (filtros en la barra "01 / selected work")
+  document.documentElement.classList.add('wf' + v);
+  const orig = [...document.querySelectorAll('.wfilt-b')]; if(!orig.length) return;
+  const rows = [...document.querySelectorAll('#wgrid .wrow:not([hidden])')];
+  const cnt = k => String(rows.filter(r => k === 'all' || (r.dataset.cat || '').split(/\s+/).includes(k)).length).padStart(2,'0');
+  const orden = ['all','branding','vj'], nom = {all:'all', branding:'brand & motion', vj:'live visuals'};
+  const bar = document.createElement('div'); bar.className = 'wf' + v + '-bar';
+  orden.forEach(k => { const o = orig.find(b => b.dataset.f === k); if(!o) return; const b = document.createElement('button'); b.type = 'button'; b.dataset.f = k;
+    b.innerHTML = nom[k] + (v === '3' ? '' : ' ' + cnt(k)); b.onclick = () => { o.click(); sync(); }; bar.appendChild(b); });
+  const sync = () => bar.querySelectorAll('button').forEach(b => b.classList.toggle('on', !!orig.find(o => o.dataset.f === b.dataset.f && o.classList.contains('on'))));
+  sync();
+  if(v === '3'){ document.querySelector('#work .slabel').appendChild(bar); }
+  else { document.body.appendChild(bar); const w = document.getElementById('wgrid');
+    new IntersectionObserver(e => bar.classList.toggle('vis', e[0].isIntersecting), {rootMargin:'-30% 0px -30% 0px'}).observe(w); }
+})();
+</script>
 </body></html>
