@@ -2992,6 +2992,9 @@ window.addEventListener('DOMContentLoaded', ()=>{ if(!window.__anclaSeccion) win
   .ap-ig{width:1.15em;height:1.15em;flex-shrink:0}
   a.about-photo::before{content:"";position:absolute;inset:0;z-index:2;background:#000;opacity:0;
     transition:opacity .35s ease;pointer-events:none}
+  /* solo compu: los numeros pasan por encima del video, se oscurece la parte de abajo */
+  @media(min-width:901px){ a.about-photo::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:linear-gradient(to bottom,rgba(0,0,0,0) 48%,rgba(0,0,0,.6) 66%,rgba(0,0,0,.72) 100%)} }
   a.about-photo:hover::before{opacity:.45}
   a.about-photo:hover .ap-go{opacity:1;letter-spacing:.14em}
   @media(hover:none){ .ap-go{display:none} }
@@ -3455,6 +3458,36 @@ window.addEventListener('DOMContentLoaded', ()=>{ if(!window.__anclaSeccion) win
               <button class="wrow-thumb"><video src="work/bob-tosh/t-ariel-alambres.mp4" poster="work/bob-tosh/t-ariel-alambres-poster.jpg" muted="" loop="" playsinline="" preload="none" aria-label="Bob Tosh"></video></button>
               <button class="wrow-thumb"><video src="work/bob-tosh/t-bob-hall.mp4" poster="work/bob-tosh/t-bob-hall-poster.jpg" muted="" loop="" playsinline="" preload="none" aria-label="Bob Tosh"></video></button>
               <button class="wrow-thumb"><video src="work/bob-tosh/t-outlaws-plomo.mp4" poster="work/bob-tosh/t-outlaws-plomo-poster.jpg" muted="" loop="" playsinline="" preload="none" aria-label="Bob Tosh"></video></button>
+            </div>
+          </div></div>
+          <div class="wrow-cta" aria-hidden="true"><span class="wc-abrir" data-es="// tocá para ver" data-it="// tocca per vedere" data-deu="// tippen zum ansehen">// tap to see</span><span class="wc-entrar" data-es="// ver proyecto →" data-it="// vedi progetto →" data-deu="// projekt ansehen →">// view project →</span></div>
+        </article>
+        <article class="wrow" data-project="season-closing" data-cat="vj">
+          <div class="wrow-head">
+            <div class="wrow-col wrow-col-client">
+              <span class="wrow-k" data-es="Cliente" data-it="Cliente" data-deu="Kunde">Client</span>
+              <h3 class="wrow-name">Season Closing × 4GET &amp; REACT</h3>
+            </div>
+            <div class="wrow-col wrow-col-meta">
+              <span class="wrow-k" data-es="Industria" data-it="Settore" data-deu="Branche">Industry</span>
+              <span class="wrow-v" data-es="Fiesta Electrónica" data-it="Evento Elettronico" data-deu="Elektronik-Event">Electronic Event</span>
+            </div>
+            <div class="wrow-col wrow-col-meta">
+              <span class="wrow-k" data-es="Año" data-it="Anno" data-deu="Jahr">Year</span>
+              <span class="wrow-v">2026</span>
+            </div>
+            <div class="wrow-col wrow-col-meta wrow-col-loc"><span class="wrow-k" data-es="Ubicación" data-it="Località" data-deu="Standort">Location</span><span class="wrow-v">Santa Fe</span></div>
+            <div class="wrow-col wrow-col-meta wrow-col-role">
+              <span class="wrow-k" data-es="Rol" data-it="Ruolo" data-deu="Rolle">Role</span>
+              <span class="wrow-v" data-es="Visuales en Vivo, Diseño 3D, VJing" data-it="Visual Live, Design 3D, VJing" data-deu="Live Visuals, 3D Design, VJing">Live Visuals, 3D Design, VJing</span>
+            </div>
+          </div>
+          <div class="wrow-fold"><div class="wrow-fold-inner">
+            <div class="wrow-thumbs">
+              <button class="wrow-thumb"><video src="work/brisotti/t-season-liquido.mp4" poster="work/brisotti/t-season-liquido-poster.jpg" muted="" loop="" playsinline="" preload="none" aria-label="Season Closing"></video></button>
+              <button class="wrow-thumb"><video src="work/brisotti/t-brisotti-mezcla.mp4" poster="work/brisotti/t-brisotti-mezcla-poster.jpg" muted="" loop="" playsinline="" preload="none" aria-label="Season Closing"></video></button>
+              <button class="wrow-thumb"><video src="work/brisotti/t-brisotti-bloques.mp4" poster="work/brisotti/t-brisotti-bloques-poster.jpg" muted="" loop="" playsinline="" preload="none" aria-label="Season Closing"></video></button>
+              <button class="wrow-thumb"><video src="work/brisotti/t-brisotti-manos.mp4" poster="work/brisotti/t-brisotti-manos-poster.jpg" muted="" loop="" playsinline="" preload="none" aria-label="Season Closing"></video></button>
             </div>
           </div></div>
           <div class="wrow-cta" aria-hidden="true"><span class="wc-abrir" data-es="// tocá para ver" data-it="// tocca per vedere" data-deu="// tippen zum ansehen">// tap to see</span><span class="wc-entrar" data-es="// ver proyecto →" data-it="// vedi progetto →" data-deu="// projekt ansehen →">// view project →</span></div>
@@ -4278,7 +4311,7 @@ Gen-4.5"><img src="work/softwares/logo-31.svg" alt=""></div>
     <!-- video = el reel "Life's hard. Make it harder" de @digitalpaula_ SIN el texto (Paula lo
          exporto aparte: D:\DIGITALPAULAideo.mp4). Antes: reel de hand tracking (about-reel.mp4). Fuente: D:\identidades 2026\yop\hand track.mp4.
          Mismo marco, mismo parallax y mismo reveal que tenia la foto. -->
-    <a class="about-photo" href="https://instagram.com/digitalpaula_" target="_blank" rel="noopener" aria-label="Go to Instagram @digitalpaula_"><video class="vid-io" src="about-bob-tosh.mp4" poster="about-bob-tosh-poster.jpg" muted loop playsinline preload="none" aria-label="Paula operando las visuales en el show de Bob Tosh"></video><span class="ap-go" aria-hidden="true"><span class="ap-go-t" data-es="// ir a" data-it="// vai su" data-deu="// zu">// go to</span><svg class="ap-ig" viewBox="0 0 40.7 40.8" fill="currentColor" aria-hidden="true"><g transform="translate(-118.52 -925.97)"><path d="M147.73,966.78h-17.57c-6.32.01-11.64-5.09-11.64-11.43v-17.98c0-6.19,5.18-11.4,11.37-11.4h18.14c6.07.02,11.23,5.17,11.23,11.24v18.14c.01,6.28-5.22,11.29-11.54,11.43ZM148.11,963.02c3.93,0,7.34-3.36,7.34-7.24l.02-18.56c0-3.89-3.43-7.3-7.26-7.3h-18.62c-3.82,0-7.26,3.41-7.26,7.3l.02,18.55c0,4.03,3.61,7.28,7.58,7.28l18.18-.03Z"></path> <path d="M137.21,935.99c5.93-.95,11.29,3.1,12.18,8.85s-3.05,11.2-8.86,12.1c-5.69.89-11.1-2.97-12.08-8.68s2.81-11.32,8.76-12.27ZM137.65,939.74c-3.83.71-6.15,4.38-5.47,7.96s4.28,6.17,7.99,5.47c3.65-.68,6.11-4.22,5.47-7.87s-4.14-6.28-7.99-5.56Z"></path> <path d="M149.27,933.05c1.45-.33,2.7.57,2.98,1.84.3,1.37-.49,2.71-1.88,3.01-1.29.28-2.6-.46-2.95-1.8-.32-1.25.37-2.71,1.84-3.05Z"></path></g></svg><span class="ap-go-t">digitalpaula_</span></span></a>
+    <a class="about-photo" href="https://instagram.com/digitalpaula_" target="_blank" rel="noopener" aria-label="Go to Instagram @digitalpaula_"><video class="vid-io" src="about-consola.mp4" poster="about-consola-poster.jpg" muted loop playsinline preload="none" aria-label="Paula operando las visuales en vivo en Season Closing"></video><span class="ap-go" aria-hidden="true"><span class="ap-go-t" data-es="// ir a" data-it="// vai su" data-deu="// zu">// go to</span><svg class="ap-ig" viewBox="0 0 40.7 40.8" fill="currentColor" aria-hidden="true"><g transform="translate(-118.52 -925.97)"><path d="M147.73,966.78h-17.57c-6.32.01-11.64-5.09-11.64-11.43v-17.98c0-6.19,5.18-11.4,11.37-11.4h18.14c6.07.02,11.23,5.17,11.23,11.24v18.14c.01,6.28-5.22,11.29-11.54,11.43ZM148.11,963.02c3.93,0,7.34-3.36,7.34-7.24l.02-18.56c0-3.89-3.43-7.3-7.26-7.3h-18.62c-3.82,0-7.26,3.41-7.26,7.3l.02,18.55c0,4.03,3.61,7.28,7.58,7.28l18.18-.03Z"></path> <path d="M137.21,935.99c5.93-.95,11.29,3.1,12.18,8.85s-3.05,11.2-8.86,12.1c-5.69.89-11.1-2.97-12.08-8.68s2.81-11.32,8.76-12.27ZM137.65,939.74c-3.83.71-6.15,4.38-5.47,7.96s4.28,6.17,7.99,5.47c3.65-.68,6.11-4.22,5.47-7.87s-4.14-6.28-7.99-5.56Z"></path> <path d="M149.27,933.05c1.45-.33,2.7.57,2.98,1.84.3,1.37-.49,2.71-1.88,3.01-1.29.28-2.6-.46-2.95-1.8-.32-1.25.37-2.71,1.84-3.05Z"></path></g></svg><span class="ap-go-t">digitalpaula_</span></span></a>
     <div class="about-eye"><video class="vid-io" src="about-eye.mp4" preload="none" muted="" loop="" playsinline="" aria-hidden="true"></video></div>
     <div class="about-tag" data-es="Ojo y gusto&lt;br&gt;por el diseño" data-it="OCCHIO E GUSTO&lt;br&gt;PER IL DESIGN" data-deu="AUGE &amp; GESPÜR&lt;br&gt;FÜR DESIGN">EYE &amp; TASTE<br>FOR DESIGN</div>
     <div class="about-me-tag"><b>[</b> &amp; THIS IS ME <b>]</b></div>
@@ -4289,13 +4322,13 @@ Gen-4.5"><img src="work/softwares/logo-31.svg" alt=""></div>
     <div class="about-stats">
       <div class="ab-row">
         <span class="ab-label" data-es="TRABAJO" data-it="LAVORO" data-deu="ARBEIT">WORK</span>
-        <a class="ab-cell ab-cell-hov ab-cell-link" href="logofolio.html"><b class="ab-num">78</b><em class="ab-unit" data-es="// identidades de marca" data-it="// identità di marca" data-deu="// markenidentitäten">// brand identities</em><span class="ab-more" aria-hidden="true"><i data-es="Ver mi" data-it="Vedi il mio" data-deu="Mein">See my</i><i data-es="Logofolio" data-it="Logofolio" data-deu="Logofolio ansehen">Logofolio</i></span></a>
+        <a class="ab-cell ab-cell-hov ab-cell-link" href="logofolio.html"><b class="ab-num">92</b><em class="ab-unit" data-es="// identidades de marca" data-it="// identità di marca" data-deu="// markenidentitäten">// brand identities</em><span class="ab-more" aria-hidden="true"><i data-es="Ver mi" data-it="Vedi il mio" data-deu="Mein">See my</i><i data-es="Logofolio" data-it="Logofolio" data-deu="Logofolio ansehen">Logofolio</i></span></a>
         <span class="ab-cell"><b class="ab-num">44</b><em class="ab-unit" data-es="// clientes de agencia" data-it="// clienti d’agenzia" data-deu="// agenturkunden">// agency clients</em></span>
-        <span class="ab-cell"><b class="ab-num">22</b><em class="ab-unit" data-es="// shows en vivo" data-it="// show dal vivo" data-deu="// live-shows">// live shows</em></span>
+        <span class="ab-cell"><b class="ab-num">31</b><em class="ab-unit" data-es="// shows en vivo" data-it="// show dal vivo" data-deu="// live-shows">// live shows</em></span>
       </div>
       <div class="ab-row">
         <span class="ab-label" data-es="EXPERIENCIA" data-it="ESPERIENZA" data-deu="ERFAHRUNG">EXPERIENCE</span>
-        <span class="ab-cell ab-cell-hov"><b class="ab-num">06</b><em class="ab-unit" data-es="// años en diseño" data-it="// anni nel design" data-deu="// jahre im design">// years in design</em><span class="ab-more" aria-hidden="true"><i data-es="Diseñadora &amp; VJ" data-it="Designer e VJ" data-deu="Designerin &amp; VJ">Designer &amp; VJ</i><i data-es="Basada en Argentina" data-it="Con sede in Argentina" data-deu="Ansässig in Argentinien">Based in Argentina</i><i class="ab-more-tag">[ Working worldwide ]</i></span></span>
+        <span class="ab-cell ab-cell-hov"><b class="ab-num">07</b><em class="ab-unit" data-es="// años en diseño" data-it="// anni nel design" data-deu="// jahre im design">// years in design</em><span class="ab-more" aria-hidden="true"><i data-es="Diseñadora &amp; VJ" data-it="Designer e VJ" data-deu="Designerin &amp; VJ">Designer &amp; VJ</i><i data-es="Basada en Argentina" data-it="Con sede in Argentina" data-deu="Ansässig in Argentinien">Based in Argentina</i><i class="ab-more-tag">[ Working worldwide ]</i></span></span>
         <span class="ab-cell ab-cell-hov"><b class="ab-num">04</b><em class="ab-unit" data-es="// idiomas que hablo" data-it="// lingue parlate" data-deu="// gesprochene sprachen">// languages spoken</em><span class="ab-more" aria-hidden="true"><i>Spanish <u data-es="/ nativo" data-it="/ madrelingua" data-deu="/ Muttersprache">/ native</u></i><i>English</i><i>Italian</i><i>Deutsch</i></span></span>
         <span class="ab-cell"><b class="ab-num">03</b><em class="ab-unit" data-es="// años en visuales" data-it="// anni nei visual" data-deu="// jahre in visuals">// years in visuals</em></span>
       </div>
@@ -5915,6 +5948,53 @@ arreglarViudasHero();
           deu:'Jeder Loop kam aus After Effects und wurde vor der Nacht auf der LED-Wand geprüft. Dann hatte in Resolume jeder Act sein eigenes Ebenen-Rezept [ Hintergrund, Lichtpass, Alpha-Ebene, Logo, Booth ], live zur Musik gemischt. <b>Nichts war vorgetaktet.</b>' },
         { type:'img', src:'work/bob-tosh/led-prueba.mp4', ar:'1280/720' },
         { type:'trio', src:['work/bob-tosh/proc-ventanales.mp4','work/bob-tosh/cel-paula-compu.mp4','work/bob-tosh/cel-resolume-2.mp4'], ar:'9/16' }
+      ]
+    },
+    'season-closing': {
+      name: 'Season Closing × 4GET & REACT',
+      titleHTML: 'Season Closing <em>× 4GET &amp; REACT</em>',
+      year: '2026',
+      role: { en:'Live visuals, 3D design, VJing', es:'Visuales en vivo, diseño 3D, VJing', it:'Visual live, design 3D, VJing', deu:'Live Visuals, 3D Design, VJing' },
+      cat: { en:'Live visuals', es:'Visuales en vivo', it:'Visual live', deu:'Live Visuals' },
+      location: 'Santa Fe',
+      // Season Closing 19/12/2026, Lemón Arena (REACT + 4GET). Pantalla 2352x672. Titulo elegido por Paula (21/12): cubre a todos los DJs de la noche.
+      // Afuera a proposito: logo 2D brasa / flores, logo LED roto, fondos rechazados por Paula.
+      blocks: [
+        { type:'text', lede:true, label:{en:'The night',es:'La noche'},
+          en:'The last party of the season by 4GET and REACT, open air at Lemón Arena, Santa Fe. Facu Miller B2B Nacho Pieroni, Aldana Aragon B3B Santi Asas B3B Ivo Reiderman, and Brisotti to close the night. <b>A look for each set.</b> The last one ran into daylight, with the screen still burning orange when the sun came up.',
+          es:'La última fiesta de la temporada de 4GET y REACT, al aire libre en Lemón Arena, Santa Fe. Facu Miller B2B Nacho Pieroni, Aldana Aragon B3B Santi Asas B3B Ivo Reiderman, y Brisotti para cerrar la noche. <b>Un look para cada set.</b> El último llegó hasta el amanecer, con la pantalla todavía prendida en naranja cuando salió el sol.',
+          it:'L’ultima festa della stagione di 4GET e REACT, all’aperto alla Lemón Arena di Santa Fe. Facu Miller B2B Nacho Pieroni, Aldana Aragon B3B Santi Asas B3B Ivo Reiderman, e Brisotti a chiudere la notte. <b>Un look per ogni set.</b> L’ultimo è arrivato fino all’alba, con lo schermo ancora acceso di arancione al sorgere del sole.',
+          deu:'Die letzte Party der Saison von 4GET und REACT, Open Air in der Lemón Arena in Santa Fe. Facu Miller B2B Nacho Pieroni, Aldana Aragon B3B Santi Asas B3B Ivo Reiderman, und Brisotti zum Abschluss. <b>Ein Look für jedes Set.</b> Das letzte lief bis in den Morgen, der Screen leuchtete noch orange, als die Sonne aufging.' },
+        { type:'img', src:'work/brisotti/vivo-amanecer.mp4', ar:'16/9' },
+        { type:'pair', src:['work/brisotti/vivo-paula.mp4','work/brisotti/vivo-publico.mp4'], ar:'16/9' },
+        { type:'text', col:3, label:{en:'B2B, B3B',es:'B2B, B3B'},
+          en:'Names in chrome over a red drawing for Facu Miller and Nacho Pieroni. White and blue ink for Aldana, Santi and Ivo, and then <b>a neon butterfly</b> opening between their names.',
+          es:'Nombres en cromo sobre un dibujo rojo para Facu Miller y Nacho Pieroni. Tinta blanca y azul para Aldana, Santi e Ivo, y después <b>una mariposa de neón</b> que se abre entre sus nombres.',
+          it:'Nomi in cromo su un disegno rosso per Facu Miller e Nacho Pieroni. Inchiostro bianco e blu per Aldana, Santi e Ivo, e poi <b>una farfalla al neon</b> che si apre tra i loro nomi.',
+          deu:'Namen in Chrom über einer roten Zeichnung für Facu Miller und Nacho Pieroni. Weiße und blaue Tinte für Aldana, Santi und Ivo, und dann <b>ein Neon-Schmetterling</b>, der sich zwischen ihren Namen öffnet.' },
+        { type:'trio', src:['work/brisotti/cel-facu-nacho.mp4','work/brisotti/cel-b3b-liquido.mp4','work/brisotti/cel-b3b-mariposa.mp4'], ar:'4/5' },
+        { type:'text', col:2, label:{en:'Brisotti, until sunrise',es:'Brisotti, hasta el amanecer'},
+          en:'For Brisotti, speakers in red blocks, a scan in black, white and blue, then liquid texture. <b>His name in 3D chrome stayed on top</b>, turning over whatever I was mixing underneath.',
+          es:'Para Brisotti, parlantes en bloques rojos, un escaneo en negro, blanco y azul, después textura líquida. <b>Su nombre en cromo 3D quedaba arriba de todo</b>, girando sobre lo que yo iba mezclando abajo.',
+          it:'Per Brisotti, casse in blocchi rossi, una scansione in nero, bianco e blu, poi texture liquida. <b>Il suo nome in cromo 3D restava sopra a tutto</b>, girando su quello che mixavo sotto.',
+          deu:'Für Brisotti Lautsprecher in roten Blöcken, ein Scan in Schwarz, Weiß und Blau, dann flüssige Textur. <b>Sein Name in 3D-Chrom blieb ganz oben</b> und drehte sich über allem, was ich darunter mischte.' },
+        { type:'trio', src:['work/brisotti/cel-torre.mp4','work/brisotti/cel-bloques.mp4','work/brisotti/cel-liquido.mp4'], ar:'4/5' },
+        { type:'text', col:3, label:{en:'Made for the wall',es:'Hecho para la pantalla'},
+          en:'The Brisotti logo in chrome, a tower of speakers with his name spinning around it, flowers seen through X-ray and through a tracking camera. <b>Loops locked to 128 BPM</b>, built to be layered.',
+          es:'El logo de Brisotti en cromo, una torre de parlantes con su nombre girando alrededor, flores vistas con rayos X y con una cámara de tracking. <b>Loops clavados a 128 BPM</b>, pensados para superponerse.',
+          it:'Il logo di Brisotti in cromo, una torre di casse con il suo nome che le gira intorno, fiori visti ai raggi X e da una camera di tracking. <b>Loop agganciati a 128 BPM</b>, pensati per sovrapporsi.',
+          deu:'Das Brisotti-Logo in Chrom, ein Lautsprecherturm mit seinem Namen, der darum kreist, Blumen im Röntgenbild und durch eine Tracking-Kamera. <b>Loops auf 128 BPM</b>, gebaut zum Übereinanderlegen.' },
+        { type:'img', src:'work/brisotti/loop-cromo.mp4', ar:'1600/456' },
+        { type:'img', src:'work/brisotti/loop-anillo.mp4', ar:'1600/456' },
+        { type:'img', src:'work/brisotti/loop-parlantes.mp4', ar:'7/2' },
+        { type:'pair', src:['work/brisotti/loop-flores.mp4','work/brisotti/loop-rosas.mp4'], ar:'7/2' },
+        { type:'text', col:2, label:{en:'Workflow',es:'Proceso'},
+          en:'Textures generated in TouchDesigner, 3D in Blender, everything mixed live in Resolume from a MIDI controller. <b>From the node to the stage.</b>',
+          es:'Texturas generadas en TouchDesigner, 3D en Blender, todo mezclado en vivo en Resolume desde un controlador MIDI. <b>Del nodo al escenario.</b>',
+          it:'Texture generate in TouchDesigner, 3D in Blender, tutto mixato dal vivo in Resolume da un controller MIDI. <b>Dal nodo al palco.</b>',
+          deu:'Texturen aus TouchDesigner, 3D aus Blender, alles live in Resolume über einen MIDI-Controller gemischt. <b>Vom Node auf die Bühne.</b>' },
+        { type:'trio', src:['work/brisotti/proc-td.mp4','work/brisotti/proc-clips.mp4','work/brisotti/proc-resolume-vivo.mp4'], ar:'9/16' },
+        { type:'img', src:'work/brisotti/vivo-manos.mp4', ar:'16/9' }
       ]
     },
     '492-media-group': {
