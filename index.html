@@ -3278,7 +3278,45 @@ window.addEventListener('DOMContentLoaded', ()=>{ if(!window.__anclaSeccion) win
   .ab2-run em{font-style:normal}.ab2-run em::before{content:"// "}
   @keyframes ab2corre{to{transform:translateX(-50%)}}
   @media (prefers-reduced-motion:reduce){.ab2-run{animation:none}}
-  @media (max-width:760px){section.blk.about-v2{height:auto;aspect-ratio:4/5;min-height:0}.ab2-name{font-size:13vw;bottom:70px}.ab2-top{top:64px}}
+  /* celular: video VERTICAL 9:16 entero (about-consola-movil.mp4, reencuadrado del 4K: cara y manos) y el nombre
+     abajo, apenas montado sobre el borde, para que no tape las manos (Paula: "para q se vea todo") */
+  @media (max-width:760px){
+    section.blk.about-v2{height:auto;min-height:0}
+    .ab2{position:relative;inset:auto;display:block;width:100vw;max-width:100%;min-width:0;overflow:hidden}
+    .ab2-v{position:static;height:auto;aspect-ratio:9/16}
+    .ab2::after{inset:auto 0 auto 0;top:calc(177.78vw - 26vw);height:26.2vw;background:linear-gradient(0deg,#000,transparent)}
+    .ab2-name{position:relative;left:auto;right:auto;bottom:auto;margin:-7vw var(--gmargin) 28px;font-size:13vw;mix-blend-mode:normal}
+    .ab2-tick{position:relative}
+    .ab2-top{top:64px}
+  }
+
+  /* LET'S TALK en celular: grilla de 2 columnas, todos los campos iguales (rotulo arriba, linea abajo) y mismo
+     espacio entre filas; redes y mail a todo el ancho. Antes: 6 filas de 92px, rotulos a distinta altura,
+     el texto largo y el boton de copiar el mail se salian de la pantalla. */
+  @media(max-width:900px){
+    #contacto.contact-hero{padding-bottom:0}
+    #contacto .lt{padding-top:20px !important;padding-bottom:48px !important}
+    #contacto .lt-title{margin:18px 0 40px}
+    #contacto .lt-form{display:grid;grid-template-columns:1fr 1fr;column-gap:20px;row-gap:24px}
+    #contacto .lt-form > *{grid-column:1 / -1}
+    #contacto .lt-form > .lt-name{grid-column:1}
+    #contacto .lt-form > .lt-corp{grid-column:2}
+    #contacto .lt-f{min-width:0;min-height:56px;justify-content:space-between}
+    #contacto .lt-f .lt-lab{position:static;opacity:1;letter-spacing:0;white-space:normal;line-height:1.3;color:#b4b4b4}
+    #contacto .lt-f input,#contacto .lt-f textarea,#contacto .lt-dd-val{font-size:16px !important}   /* 16px: con menos el iPhone hace zoom al tocar */
+    #contacto .lt-f textarea{min-height:32px;margin-top:8px}
+    #contacto .lt-dd-val{bottom:8px}
+    #contacto .lt-chev{bottom:12px}
+    #contacto .lt-form > .lt-estado{grid-column:1;grid-row:6;align-self:center}
+    #contacto .lt-form > .lt-send{grid-column:2;grid-row:6;justify-self:end;width:40px;height:40px;margin:4px 0 0}
+    #contacto .lt-social-lab{margin-top:40px;letter-spacing:0}
+    #contacto .lt-social{justify-content:space-between;gap:0;margin-top:18px}
+    #contacto .lt-social a{width:26px !important;height:26px !important}
+    #contacto .lt-mail{display:flex;align-items:center;justify-content:space-between;margin-top:28px;font-size:clamp(14px,4.2vw,20px) !important}
+    #contacto .lt-mail-copy{position:static;margin:0;flex:none;width:18px;height:18px;transform:none}
+    #contacto .lt-mail-copy svg{width:100%;height:100%}
+    #contacto .lt-msg .lt-lab{letter-spacing:-.04em !important}
+  }
 
   /* FILTROS v3: dentro de la barra "01 / selected work" (en lugar de ACTIVE 01/04). ?wf3 */
   html.wf3 .wfilt{display:none}
@@ -4640,6 +4678,7 @@ Gen-4.5"><img src="work/softwares/logo-31.svg" alt=""></div>
          datos) queda en el DOM pero oculto con .about-v2, por si se vuelve atras. -->
     <div class="ab2">
       <video class="ab2-v vid-io" src="about-consola-h.mp4" poster="about-consola-h-poster.jpg" muted="" loop="" playsinline="" preload="none" aria-hidden="true"></video>
+      <script>if (matchMedia('(max-width:760px)').matches) { const v = document.querySelector('.ab2-v'); v.poster = 'about-consola-movil-poster.jpg'; v.src = 'about-consola-movil.mp4'; }</script>
       <div class="ab2-top"><span><b>[</b> &amp; this is me <b>]</b></span><span data-es="santa fe, argentina" data-it="santa fe, argentina" data-deu="santa fe, argentinien">santa fe, argentina</span></div>
       <h2 class="ab2-name">Paula Toniolo<br>Pellegrini</h2>
       <div class="ab2-tick" aria-label="92 brand identities, 44 agency clients, 31 live shows, 7 years in design, 4 languages, 3 years in visuals"><div class="ab2-run" aria-hidden="true"><span><b>92</b><em data-es="identidades de marca" data-it="identità di marca" data-deu="markenidentitäten">brand identities</em></span><span><b>44</b><em data-es="clientes de agencia" data-it="clienti d’agenzia" data-deu="agenturkunden">agency clients</em></span><span><b>31</b><em data-es="shows en vivo" data-it="show dal vivo" data-deu="live-shows">live shows</em></span><span><b>07</b><em data-es="años en diseño" data-it="anni nel design" data-deu="jahre im design">years in design</em></span><span><b>04</b><em data-es="idiomas que hablo" data-it="lingue parlate" data-deu="gesprochene sprachen">languages spoken</em></span><span><b>03</b><em data-es="años en visuales" data-it="anni nei visual" data-deu="jahre in visuals">years in visuals</em></span><span><b>92</b><em data-es="identidades de marca" data-it="identità di marca" data-deu="markenidentitäten">brand identities</em></span><span><b>44</b><em data-es="clientes de agencia" data-it="clienti d’agenzia" data-deu="agenturkunden">agency clients</em></span><span><b>31</b><em data-es="shows en vivo" data-it="show dal vivo" data-deu="live-shows">live shows</em></span><span><b>07</b><em data-es="años en diseño" data-it="anni nel design" data-deu="jahre im design">years in design</em></span><span><b>04</b><em data-es="idiomas que hablo" data-it="lingue parlate" data-deu="gesprochene sprachen">languages spoken</em></span><span><b>03</b><em data-es="años en visuales" data-it="anni nei visual" data-deu="jahre in visuals">years in visuals</em></span></div></div>
