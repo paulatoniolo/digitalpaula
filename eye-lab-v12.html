@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eye lab — digitalpaula</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:grab}
+  html.drag,html.drag body{cursor:grabbing}
+  #c{touch-action:none}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 2.4s ease}
+  #c.on{opacity:1}
+  /* vignette + grain */
+  .vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 45%,rgba(0,0,0,.55) 78%,#000 100%)}
+  .grain{position:fixed;inset:0;pointer-events:none;opacity:.06;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .hud{position:fixed;left:24px;bottom:20px;color:#777;font:12px/1.5 "Geist Mono",ui-monospace,monospace;text-transform:lowercase;pointer-events:none}
+  .hud b{color:#ddd;font-weight:400}
+  .load{position:fixed;inset:0;display:grid;place-items:center;color:#666;font:12px "Geist Mono",ui-monospace,monospace;pointer-events:none;transition:opacity .6s}
+  .t{position:fixed;right:24px;bottom:20px;display:flex;gap:18px}
+  .t a{color:#888;font:12px "Geist Mono",ui-monospace,monospace;text-decoration:none}
+  .t a:hover{color:#fff}
+  /* ?embed: va dentro del hero de la portada (iframe), sin textos ni grano */
+  .scanw{position:fixed;left:0;top:0;width:260px;height:260px;pointer-events:none;opacity:0;z-index:4;
+    box-shadow:0 0 0 1px rgba(255,255,255,.9),0 0 0 7px #000,0 0 0 8px rgba(255,255,255,.35);
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.75) 0 1px,transparent 1px 13px) top/100% 5px no-repeat,
+               repeating-linear-gradient(90deg,rgba(255,255,255,.75) 0 1px,transparent 1px 13px) bottom/100% 5px no-repeat,
+               repeating-linear-gradient(rgba(255,255,255,.75) 0 1px,transparent 1px 13px) left/5px 100% no-repeat,
+               repeating-linear-gradient(rgba(255,255,255,.75) 0 1px,transparent 1px 13px) right/5px 100% no-repeat}
+  .scanw .c{position:absolute;width:22px;height:22px;border:0 solid #fff}
+  .scanw .tl{left:-14px;top:-14px;border-width:2px 0 0 2px}.scanw .tr{right:-14px;top:-14px;border-width:2px 2px 0 0}
+  .scanw .bl{left:-14px;bottom:-14px;border-width:0 0 2px 2px}.scanw .br{right:-14px;bottom:-14px;border-width:0 2px 2px 0}
+  .scanw .x{position:absolute;left:50%;top:50%;width:14px;height:14px;transform:translate(-50%,-50%);
+    background:linear-gradient(#fff,#fff) center/1px 100% no-repeat,linear-gradient(#fff,#fff) center/100% 1px no-repeat;mix-blend-mode:difference}
+  .scanw .lb{position:absolute;font:400 10px/1 "Geist Mono",ui-monospace,monospace;color:#fff;letter-spacing:.04em;white-space:nowrap;text-transform:lowercase}
+  .scanw .l1{left:-14px;top:-30px}.scanw .l2{right:-14px;top:-30px}.scanw .l3{left:-14px;bottom:-30px}.scanw .l4{right:-14px;bottom:-30px}
+  html.embed .hud,html.embed .t,html.embed .grain,html.embed .load{display:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="vig"></div>
+<div class="grain"></div>
+<div class="load" id="load"><span>// loading eye <span id="pct">0</span>%</span></div>
+<div class="scanw" id="scanw" aria-hidden="true"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><i class="x"></i>
+  <span class="lb l1">[ scan ] eye_01</span><span class="lb l2" id="scanxy"></span><span class="lb l3" id="scanpu"></span><span class="lb l4">rgb / 1:1</span></div>
+<div class="hud">// eye lab <b>v12 · menos plástico</b><br>mové el mouse (es una linterna) · movelo rápido = se asusta · quieto = se aburre · click = da la vuelta · arrastrá para girarlo</div>
+<div class="t"><a href="#">// link de prueba</a><a href="#">// otro link</a></div>
+
+<script>if(/[?&]embed/.test(location.search))document.documentElement.classList.add('embed');</script>
+<script>addEventListener('error',e=>{document.getElementById('load').textContent='ERR '+e.message});addEventListener('unhandledrejection',e=>{document.getElementById('load').textContent='REJ '+(e.reason&&e.reason.message||e.reason)});</script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+
+const canvas = document.getElementById('c');
+// OPCIONES de look (?look=1..4): 1 = actual v12, 2 = calido como el video, 3 = B/N fotocopia con dither, 4 = solo el globo
+const LOOK = +(new URLSearchParams(location.search).get('look') || 1);
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+let DPR = Math.min(devicePixelRatio, 1.5);
+renderer.setPixelRatio(DPR);
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = LOOK === 2 ? 1.18 : 1.0;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x000000);
+const pmrem = new THREE.PMREMGenerator(renderer);
+// entorno propio: estudio oscuro con UNA fuente suave redonda (arriba-izq) + filo frio a la derecha
+function studioEnv() {
+  const e = new THREE.Scene();
+  const bm = (r, g, b) => new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b), side: THREE.DoubleSide });
+  e.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.MeshBasicMaterial({ color: 0x030303, side: THREE.BackSide })));
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 320;
+  const cx = cv.getContext('2d'); cx.filter = 'blur(1.5px)';
+  const gr = cx.createLinearGradient(0, 30, 0, 290); gr.addColorStop(0, '#fff'); gr.addColorStop(1, '#cfcac4');
+  cx.fillStyle = gr; cx.fillRect(40, 36, 176, 248);
+  cx.fillStyle = '#000'; cx.fillRect(124, 36, 8, 248); cx.fillRect(40, 150, 176, 8);   // parantes de la ventana
+  const wt = new THREE.CanvasTexture(cv); wt.colorSpace = THREE.SRGBColorSpace;
+  const soft = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.9), new THREE.MeshBasicMaterial({ map: wt, color: new THREE.Color(2.2, 2.15, 2.1), transparent: true, side: THREE.DoubleSide }));
+  soft.position.set(-2.6, 2.4, 3.4); soft.lookAt(0, 0, 0); e.add(soft);
+  const halo = new THREE.Mesh(new THREE.CircleGeometry(2.4, 64), bm(0.22, 0.2, 0.19));
+  halo.position.set(-2.7, 2.7, 3.5); halo.lookAt(0, 0, 0); e.add(halo);
+  const strip = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 4), bm(0.5, 0.65, 0.9));
+  strip.position.set(4, 0.5, -1); strip.lookAt(0, 0, 0); e.add(strip);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), bm(0.06, 0.04, 0.035));
+  floor.position.set(0, -4, 0); floor.rotation.x = -Math.PI / 2; e.add(floor);
+  return pmrem.fromScene(e, 0.02).texture;
+}
+scene.environment = studioEnv();
+scene.environmentIntensity = 0.6;
+
+const camera = new THREE.PerspectiveCamera(26, 1, 0.05, 20);
+
+// ---- medidas del modelo (coords glTF, Y arriba, +Z hacia la cámara) ----
+const C = new THREE.Vector3(-0.0211, 0.4809, 0.015);   // centro del globo
+const R = 0.397;                                       // radio del globo
+const PUPIL0 = new THREE.Vector3(-0.0352 - C.x, 0.4753 - C.y, 0); // pupila en reposo
+PUPIL0.z = Math.sqrt(R * R - PUPIL0.x ** 2 - PUPIL0.y ** 2);
+const REST = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), PUPIL0.clone().normalize());
+
+// ---- luces cinematográficas ----
+const key = new THREE.DirectionalLight(0xfff3ea, 3.0); key.position.set(-1.6, 1.4, 1.8); scene.add(key);
+const rim = new THREE.DirectionalLight(0xd6e4ff, 1.6); rim.position.set(1.8, 0.6, -0.6); scene.add(rim);
+const fill = new THREE.DirectionalLight(0xffffff, 0.35); fill.position.set(0.8, -0.6, 2); scene.add(fill);
+// el cursor es una linterna: su brillo aparece en la cornea y si apunta al ojo la pupila se cierra
+const flash = new THREE.PointLight(0xfff2e6, 0, 0, 2); scene.add(flash);
+
+// rig: todo el ojo se ladea un poco hacia el cursor; pivota en el centro del globo
+const rig = new THREE.Group(); rig.position.copy(C); scene.add(rig);
+
+// ---- globo ocular ----
+const irisTex = new THREE.TextureLoader().load('eye/iris.jpg');
+irisTex.colorSpace = THREE.SRGBColorSpace; irisTex.anisotropy = 8;
+const U = { uSolo: { value: LOOK === 4 ? 1 : 0 }, uSat: { value: LOOK === 2 ? 0.72 : 1 }, uScl: { value: new THREE.Vector3(...(LOOK === 2 ? [1.22, 1.2, 1.18] : [1, 1, 1])) }, uIris: { value: irisTex }, uPupil: { value: 1 }, uCamLocal: { value: new THREE.Vector3() }, uEyeRot: { value: new THREE.Matrix3() } };
+const eyeMat = new THREE.MeshPhysicalMaterial({
+  color: 0xffffff, roughness: 0.78, clearcoat: 0.0, ior: 1.376, specularIntensity: 0.08, envMapIntensity: 0.35
+});
+eyeMat.onBeforeCompile = (s) => {
+  Object.assign(s.uniforms, U);
+  s.vertexShader = 'varying vec3 vLoc; varying vec3 vRig; uniform mat3 uEyeRot;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvLoc = position; vRig = uEyeRot * position;');
+  s.fragmentShader = `varying vec3 vLoc; varying vec3 vRig; uniform sampler2D uIris; uniform float uPupil; uniform vec3 uCamLocal; uniform float uSat; uniform vec3 uScl; uniform float uSolo;
+float h3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float fbm(vec3 p){ float a = 0.5, s = 0.0; for (int k = 0; k < 4; k++) { s += a * n3(p); p *= 2.03; a *= 0.5; } return s; }
+` + s.fragmentShader.replace('#include <map_fragment>', `
+  {
+    vec3 p = vLoc / ${R.toFixed(4)};
+    // refraccion falsa: el iris esta hundido bajo la cornea
+    vec3 V = normalize(uCamLocal - vLoc);
+    float rr = length(p.xy) * ${R.toFixed(4)};
+    float inIris = smoothstep(0.236, 0.222, rr) * step(0.0, p.z);
+    vec2 q = vLoc.xy - V.xy / max(V.z, 0.35) * 0.028 * inIris * (1.0 - rr / 0.236);
+    float r = min(length(q), 0.2235);
+    // dilatacion de pupila: remapeo radial
+    float rp0 = 0.055, ri = 0.227, rp = rp0 * uPupil;
+    float rs = r < rp ? r * rp0 / rp : rp0 + (r - rp) * (ri - rp0) / (ri - rp);
+    vec2 uv = (r > 1e-5 ? normalize(q) * rs : q) / 0.5 + 0.5;
+    vec3 iris = texture2D(uIris, uv).rgb;
+    { float hgt = dot(iris, vec3(0.33)); vec2 par = -V.xy / max(V.z, 0.4) * (hgt - 0.5) * 0.012 * inIris;
+      iris = texture2D(uIris, uv + par).rgb; }
+    iris = pow(iris, vec3(1.12)) * 1.12; iris = mix(vec3(dot(iris, vec3(0.3, 0.55, 0.15))), iris, uSat);                                     // mas contraste, menos lavado
+    iris *= mix(1.0, 0.45, smoothstep(0.17, 0.226, r));                      // el borde del iris cae en sombra bajo el limbo
+    // pupila: un agujero negro de verdad (no pintado), borde apenas difuso + collarete oscuro
+    float pr = length(q);
+    iris *= mix(0.55, 1.0, smoothstep(rp, rp + 0.03, pr));
+    iris = mix(vec3(0.0035, 0.003, 0.003), iris, smoothstep(rp - 0.002, rp + 0.0045, pr));
+    // causticas: la cornea concentra luz en el lado opuesto a la fuente (abajo-derecha)
+    float caus = smoothstep(0.5, 1.0, dot(normalize(q + 1e-5), normalize(vec2(0.75, -0.6)))) * smoothstep(rp + 0.01, 0.15, pr) * smoothstep(0.22, 0.16, pr);
+    iris *= 1.0 + caus * 0.55;
+    // esclerotica: blanco calido, mas rosado/oscuro hacia atras
+    float back = 1.0 - clamp(p.z * 0.5 + 0.5, 0.0, 1.0);
+    vec3 scl = mix(vec3(0.72, 0.66, 0.60), vec3(0.55, 0.30, 0.27), smoothstep(0.25, 0.8, back));
+    scl = mix(scl, vec3(0.62, 0.36, 0.33), smoothstep(0.22, 0.38, abs(vRig.x)) * 0.6);
+    scl *= 0.92 + 0.08 * sin(atan(p.y, p.x) * 37.0 + r * 90.0) * smoothstep(0.25, 0.6, back);
+    { float m = fbm(p * 6.0); scl *= 0.9 + 0.16 * m; scl = mix(scl, scl * vec3(1.02, 0.96, 0.82), smoothstep(0.45, 0.8, m) * 0.5);
+      float side = smoothstep(0.12, 0.36, abs(vRig.x)) + smoothstep(0.4, 0.9, back);
+      float v1 = 1.0 - smoothstep(0.0, 0.016, abs(fbm(p * 5.0 + 3.1) - 0.5));
+      float v2 = 1.0 - smoothstep(0.0, 0.018, abs(fbm(p * 11.0 + 7.7) - 0.5));
+      float vein = clamp(v1 * 0.8 + v2 * 0.55, 0.0, 1.0) * clamp(side, 0.0, 1.0) * (1.0 - inIris);
+      scl = mix(scl, vec3(0.6, 0.2, 0.17), vein * 0.28); }
+    // anillo limbal
+    float limb = smoothstep(0.195, 0.226, rr) * smoothstep(0.262, 0.226, rr);
+    scl *= uScl;
+    vec3 col = mix(scl, iris, smoothstep(0.240, 0.214, rr) * step(0.0, p.z));
+    col *= 1.0 - limb * 0.7;
+    // sombra de los parpados (oclusion) en espacio del rig, no gira con el globo
+    float e = pow(vRig.x / 0.40, 2.0) + pow((vRig.y + 0.01) / (vRig.y > 0.0 ? 0.20 : 0.22), 2.0);
+    float occ = mix(1.0, 0.18, smoothstep(0.30, 1.05, e));
+    occ *= 1.0 - 0.35 * smoothstep(0.02, 0.19, vRig.y);
+    col *= mix(occ, 1.0, uSolo);
+    diffuseColor.rgb *= col;
+  }`);
+};
+const eye = new THREE.Mesh(new THREE.SphereGeometry(R, 96, 64), eyeMat);
+eye.renderOrder = 0;
+rig.add(eye);
+{ const tear = new THREE.Mesh(new THREE.SphereGeometry(R * 1.003, 96, 64), new THREE.MeshPhysicalMaterial({
+    color: 0x000000, roughness: 0.035, metalness: 0, specularIntensity: 1, envMapIntensity: 1.1, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  tear.renderOrder = 2; eye.add(tear); }
+
+// cornea: casquete abombado sobre el iris; solo suma reflejos (aditivo, sin color propio)
+{
+  const lim = 0.232, zl = Math.sqrt(R * R - lim * lim), apex = R + 0.03;
+  const c = (apex * apex - lim * lim - zl * zl) / (2 * (apex - zl));   // centro del casquete en z local
+  const Rc = apex - c, th = Math.asin(lim / Rc);
+  const g = new THREE.SphereGeometry(Rc, 96, 32, 0, Math.PI * 2, 0, th);
+  g.rotateX(Math.PI / 2);
+  const corneaMat = new THREE.MeshPhysicalMaterial({
+    color: 0x000000, roughness: 0.025, metalness: 0, specularIntensity: 1, envMapIntensity: 1.3,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  const cornea = new THREE.Mesh(g, corneaMat);
+  cornea.position.z = c; cornea.renderOrder = 2;
+  eye.add(cornea);
+}
+
+
+const poresTex = new THREE.TextureLoader().load('eye/pores.jpg'); poresTex.wrapS = poresTex.wrapT = THREE.RepeatWrapping;
+// ---- parte de atras: piel con el tatuaje Digital Paula ----
+{
+  const SC = new THREE.Vector3(-0.0144, 0.4836, -0.0043), SR = 0.4885;   // esfera de piel del modelo
+  const zCut = -0.03;                                                    // llega bien adelante: zona de fundido
+  const g = new THREE.SphereGeometry(SR, 128, 64, 0, Math.PI * 2, 0, Math.acos(-zCut / SR));
+  g.rotateX(-Math.PI / 2);                                               // polo hacia atras (-Z)
+  const pos = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < pos.count; i++) {                                  // proyeccion como la foto (vista desde atras)
+    // centro: como la foto (ortografica); hacia el borde se abre lineal para no estirar la piel
+    const x = -pos.getX(i), y = pos.getY(i), th = Math.acos(THREE.MathUtils.clamp(-pos.getZ(i) / SR, -1, 1));
+    // mitad ortografica (como la foto) + mitad equidistante: el tatuaje entero termina a ~70 grados, sin estirarse
+    const thT = THREE.MathUtils.degToRad(70);
+    const rho = 0.95 * (0.5 * Math.sin(Math.min(th, Math.PI / 2)) / Math.sin(thT) + 0.5 * th / thT);
+    const L = Math.hypot(x, y) || 1;
+    uv.setXY(i, 0.5 + x / L * rho * 0.5, 0.5 + y / L * rho * 0.5);
+  }
+  const tex = new THREE.TextureLoader().load('eye/back.jpg?v10');
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const bmat = new THREE.MeshStandardMaterial({
+    map: tex, roughness: 0.55, metalness: 0, envMapIntensity: 0.35, transparent: true
+  });
+  bmat.onBeforeCompile = (sh) => {
+    sh.uniforms.uPores = { value: poresTex };
+    sh.vertexShader = 'varying float vZ; varying vec3 vPB;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvZ = position.z; vPB = position;');
+    sh.fragmentShader = 'varying float vZ; varying vec3 vPB; uniform sampler2D uPores;\n' + `
+float skinSeam(float zn){ return smoothstep(0.42, 0.12, zn) * smoothstep(-0.62, -0.22, zn); }   // franja donde se juntan adelante y atras
+vec3 skinTone(vec3 p, sampler2D pt){ vec3 b = abs(p); b /= (b.x + b.y + b.z);
+  float d = texture2D(pt, p.yz * 7.0).r * b.x + texture2D(pt, p.xz * 7.0).r * b.y + texture2D(pt, p.xy * 7.0).r * b.z;
+  return vec3(0.45, 0.225, 0.158) * (0.88 + (d - 0.5) * 0.5); }
+` + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+          float lum0 = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+          float hair = 1.0 - smoothstep(0.04, 0.16, lum0);
+          diffuseColor.rgb = mix(vec3(lum0), diffuseColor.rgb, 0.68) * vec3(0.97, 0.97, 1.0);
+          diffuseColor.rgb = mix(diffuseColor.rgb, skinTone(vPB / 0.4885, uPores), skinSeam(vPB.z / 0.4885) * (1.0 - hair));
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.55 + vec3(0.008, 0.006, 0.005), hair);
+          { vec3 o = texture2D(map, vMapUv).rgb; float ink = smoothstep(0.72, 0.9, (o.r - o.g) / max(o.r, 1e-3));
+            diffuseColor.rgb = mix(diffuseColor.rgb, o * vec3(1.05, 0.9, 0.9), ink); }
+          diffuseColor.a *= 1.0 - smoothstep(-0.10, -0.035, vZ);`);
+  };
+  const back = new THREE.Mesh(g, bmat);
+  back.renderOrder = 1;
+  back.position.copy(SC).sub(C);
+  rig.add(back);
+}
+
+// ---- pestañas: pelos finos generados sobre el borde real del parpado ----
+const MARGIN = [[-0.3688, -0.0161, 0.146], [-0.3719, -0.049, 0.1299], [-0.3645, -0.0808, 0.1351], [-0.35, -0.1104, 0.1513], [-0.3296, -0.1365, 0.1742], [-0.3046, -0.1585, 0.1993], [-0.2767, -0.1763, 0.2236], [-0.2475, -0.1899, 0.2455], [-0.2186, -0.2003, 0.2641], [-0.1931, -0.2107, 0.2755], [-0.1685, -0.2197, 0.2845], [-0.1447, -0.2271, 0.2917], [-0.1214, -0.2332, 0.2974], [-0.0986, -0.238, 0.3021], [-0.0762, -0.2417, 0.3056], [-0.0541, -0.2441, 0.3084], [-0.0323, -0.2453, 0.3105], [-0.0107, -0.2454, 0.3119], [0.0107, -0.2444, 0.3127], [0.0319, -0.2423, 0.3129], [0.053, -0.239, 0.3126], [0.0739, -0.2344, 0.3117], [0.0948, -0.229, 0.3101], [0.1158, -0.2225, 0.3077], [0.1368, -0.2147, 0.3047], [0.1579, -0.2057, 0.3006], [0.1793, -0.1956, 0.2953], [0.2009, -0.1841, 0.2887], [0.2228, -0.171, 0.2806], [0.2448, -0.1559, 0.2709], [0.2667, -0.1389, 0.2592], [0.2886, -0.1196, 0.245], [0.3097, -0.0976, 0.2284], [0.3265, -0.0724, 0.2139], [0.3375, -0.0444, 0.2043], [0.3421, -0.0149, 0.2009], [0.3402, 0.0149, 0.2041], [0.3306, 0.0435, 0.2155], [0.3157, 0.07, 0.2304], [0.2955, 0.0932, 0.2482], [0.2731, 0.1131, 0.265], [0.2505, 0.1304, 0.279], [0.2279, 0.1452, 0.2909], [0.2058, 0.1579, 0.3006], [0.1852, 0.1697, 0.3074], [0.1642, 0.1792, 0.3139], [0.1438, 0.1874, 0.3191], [0.124, 0.1946, 0.3231], [0.1045, 0.2007, 0.3262], [0.0852, 0.2057, 0.3287], [0.0661, 0.2097, 0.3306], [0.0472, 0.2128, 0.3318], [0.0283, 0.215, 0.3325], [0.0094, 0.2163, 0.3328], [-0.0095, 0.2165, 0.3326], [-0.0284, 0.216, 0.3319], [-0.0476, 0.2147, 0.3305], [-0.067, 0.2125, 0.3286], [-0.0866, 0.209, 0.3262], [-0.1066, 0.2048, 0.323], [-0.127, 0.1994, 0.319], [-0.1479, 0.1928, 0.314], [-0.1694, 0.1849, 0.3078], [-0.1915, 0.1755, 0.3003], [-0.2141, 0.1643, 0.2912], [-0.2371, 0.151, 0.2803], [-0.2603, 0.1355, 0.2674], [-0.2831, 0.1173, 0.2524], [-0.3052, 0.0962, 0.2349], [-0.326, 0.0723, 0.2147], [-0.3445, 0.0453, 0.1921], [-0.3592, 0.0157, 0.1684]].map((p) => new THREE.Vector3(...p));
+function marginAt(deg) {           // interpola el borde por angulo (0 = rabillo externo, 90 = arriba)
+  const a = THREE.MathUtils.euclideanModulo(deg + 180, 360) / 5 - 0.5;   // indice (72 muestras cada 5 grados)
+  const i0 = THREE.MathUtils.euclideanModulo(Math.floor(a), 72), i1 = (i0 + 1) % 72, f = a - Math.floor(a);
+  return MARGIN[i0].clone().lerp(MARGIN[i1], f);
+}
+function makeLashes() {
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const P = [], N = [], Cc = [], I = [];
+  const SEG = 9, SIDES = 4;
+  const bez = (a, b, c, d, t) => { const u = 1 - t; return a.clone().multiplyScalar(u*u*u).add(b.clone().multiplyScalar(3*u*u*t)).add(c.clone().multiplyScalar(3*u*t*t)).add(d.clone().multiplyScalar(t*t*t)); };
+  function strand(deg, upper, L, rr, row, clumpTip) {
+    const m = marginAt(deg);
+    const out2 = new THREE.Vector3(m.x, m.y, 0).normalize();               // hacia afuera del ojo (en pantalla)
+    const fwd = new THREE.Vector3(0, 0, 1);
+    const root = m.clone().addScaledVector(out2, 0.012 + row * 0.006);
+    root.setLength(0.41 + row * 0.004);
+    const jit = () => (rnd() - 0.5);
+    // sale hacia adelante, se curva hacia arriba/afuera y la punta se va un poco para atras
+    const d0 = fwd.clone().multiplyScalar(upper ? 0.85 : 0.75).addScaledVector(out2, upper ? 0.35 : 0.55).add(new THREE.Vector3(jit(), jit(), 0).multiplyScalar(0.12)).normalize();
+    const d1 = out2.clone().multiplyScalar(upper ? 0.85 : 0.9).addScaledVector(fwd, upper ? -0.3 : 0.15).add(new THREE.Vector3(jit(), jit(), 0).multiplyScalar(0.2)).normalize();
+    const p1 = root.clone().addScaledVector(d0, L * 0.42);
+    const p2 = p1.clone().addScaledVector(d0.clone().lerp(d1, 0.55).normalize(), L * 0.33);
+    let p3 = p2.clone().addScaledVector(d1, L * 0.3);
+    if (clumpTip) p3.lerp(clumpTip, 0.45);                                  // mechones: las puntas se juntan
+    const pts = []; for (let k = 0; k <= SEG; k++) pts.push(bez(root, p1, p2, p3, k / SEG));
+    const base = P.length / 3;
+    for (let k = 0; k <= SEG; k++) {
+      const t = k / SEG, pt = pts[k];
+      const T = pts[Math.min(k + 1, SEG)].clone().sub(pts[Math.max(k - 1, 0)]).normalize();
+      const A = new THREE.Vector3().crossVectors(T, fwd).normalize(), B = new THREE.Vector3().crossVectors(T, A).normalize();
+      const r = rr * Math.pow(1 - t, 0.9) + 0.0002;
+      for (let j = 0; j < SIDES; j++) {
+        const an = j / SIDES * Math.PI * 2, nx = Math.cos(an), ny = Math.sin(an);
+        const nrm = A.clone().multiplyScalar(nx).addScaledVector(B, ny);
+        P.push(pt.x + nrm.x * r, pt.y + nrm.y * r, pt.z + nrm.z * r); N.push(nrm.x, nrm.y, nrm.z);
+        Cc.push(0.012 + 0.03 * t, 0.009 + 0.019 * t, 0.008 + 0.012 * t);
+      }
+      if (k < SEG) for (let j = 0; j < SIDES; j++) {
+        const a = base + k * SIDES + j, b = base + k * SIDES + (j + 1) % SIDES, c = a + SIDES, d = b + SIDES;
+        I.push(a, c, b, b, c, d);
+      }
+    }
+    return p3;
+  }
+  // superiores: mechones de 2-5 pelos, mas largos hacia el rabillo externo (x>0)
+  let n = 0;
+  while (n < 150) {
+    const t = rnd(), degC = 12 + t * 156, size = 2 + Math.floor(rnd() * 4);
+    const prof = Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.04)), 0.6) * (1.3 - 0.5 * t);
+    const Lc = (0.06 + 0.15 * prof) * (0.8 + rnd() * 0.35);
+    let tip = null;
+    for (let k = 0; k < size; k++, n++) {
+      const deg = degC + (rnd() - 0.5) * 4, row = Math.floor(rnd() * 3);
+      const r = strand(deg, true, Lc * (0.75 + rnd() * 0.35) * (row === 2 ? 0.8 : 1), 0.0042 * (0.8 + rnd() * 0.4), row, tip);
+      if (!tip) tip = r;
+    }
+  }
+  // inferiores: ralas, cortas, hacia abajo
+  for (let i = 0; i < 70; i++) {
+    const t = rnd(), deg = -16 - t * 145;
+    const L = (0.03 + 0.065 * Math.pow(Math.sin(Math.PI * t), 0.7) * (1.25 - 0.45 * t)) * (0.6 + rnd() * 0.6);
+    strand(deg, false, L, 0.0026 * (0.8 + rnd() * 0.4), Math.floor(rnd() * 2), null);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3));
+  g.setIndex(I);
+  const mat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, metalness: 0, sheen: 0.5, sheenColor: 0x4a3222, sheenRoughness: 0.4, specularIntensity: 0.35, envMapIntensity: 0.4 });
+  return new THREE.Mesh(g, mat);
+}
+function makeLidRim() {
+  const A = 144, D = 10, W = 0.075, P = [], Cc = [], I = [];
+  for (let i = 0; i <= A; i++) {
+    const deg = i / A * 360 - 180, m = marginAt(deg);
+    const out2 = new THREE.Vector3(m.x, m.y, 0).normalize();
+    for (let j = 0; j <= D; j++) {
+      const t = j / D, d = t * W;
+      const base = m.clone().addScaledVector(out2, d);
+      const rad = 0.399 + 0.068 * Math.sqrt(t);                    // canto redondeado: del ojo hacia la piel del parpado
+      const z2 = rad * rad - base.x * base.x - base.y * base.y;
+      const p = new THREE.Vector3(base.x, base.y, Math.sqrt(Math.max(z2, 0.0004)));
+      P.push(p.x, p.y, p.z);
+      // canto humedo rosado -> linea de pestañas oscura -> piel
+      const wet = 1 - THREE.MathUtils.smoothstep(t, 0.0, 0.12), line = Math.exp(-Math.pow((t - 0.2) / 0.08, 2));
+      const sk = [0.6, 0.36, 0.29], we = [0.55, 0.24, 0.21], ln = [0.07, 0.045, 0.038];
+      for (let k = 0; k < 3; k++) Cc.push(sk[k] * (1 - wet) + we[k] * wet - (sk[k] - ln[k]) * line * 0.85);
+    }
+  }
+  for (let i = 0; i < A; i++) for (let j = 0; j < D; j++) {
+    const a = i * (D + 1) + j, b = a + 1, c = a + D + 1, d = c + 1;
+    I.push(a, b, c, b, d, c);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3));
+  g.setIndex(I); g.computeVertexNormals();
+  return new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, sheen: 0.5, sheenColor: 0xffc0a8, specularIntensity: 0.5, envMapIntensity: 0.4, side: THREE.DoubleSide }));
+}
+
+// ---- cascara (parpados, piel) ----
+const draco = new DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
+const loader = new GLTFLoader().setDRACOLoader(draco);
+loader.load('eye/shell.glb?v11', (g) => {
+  const shell = g.scene;
+  shell.position.copy(C).multiplyScalar(-1);
+  shell.traverse((o) => {
+    if (o.isMesh) {
+      const m = o.material;
+      m.vertexColors = !!o.geometry.attributes.color;
+      m.envMapIntensity = 0.35;
+      m.metalness = 0; m.metalnessMap = null;
+      if (m.normalScale) m.normalScale.set(1, 1);
+      // pelo oscuro => rugoso (sin brillo blanco de plastico); piel => satinada, nunca espejo
+      // pelo: bordes suaves (alpha to coverage, sin ordenar transparencias)
+      m.alphaToCoverage = true;
+      m.onBeforeCompile = (sh) => {
+        sh.uniforms.uPores = { value: poresTex };
+        sh.vertexShader = 'varying vec3 vLocS; varying vec3 vHairT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+          vLocS = position;
+          vHairT = normalize(normalMatrix * normalize(position - vec3(-0.0144, 0.4836, -0.0043)));`);
+        sh.fragmentShader = 'varying vec3 vLocS; varying vec3 vHairT; uniform sampler2D uPores;\n' + `
+float skinSeam(float zn){ return smoothstep(0.42, 0.12, zn) * smoothstep(-0.62, -0.22, zn); }   // franja donde se juntan adelante y atras
+vec3 skinTone(vec3 p, sampler2D pt){ vec3 b = abs(p); b /= (b.x + b.y + b.z);
+  float d = texture2D(pt, p.yz * 7.0).r * b.x + texture2D(pt, p.xz * 7.0).r * b.y + texture2D(pt, p.xy * 7.0).r * b.z;
+  return vec3(0.45, 0.225, 0.158) * (0.88 + (d - 0.5) * 0.5); }
+` + sh.fragmentShader.replace('#include <color_fragment>', '').replace('#include <map_fragment>', `#include <map_fragment>
+          float lum0 = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+          #ifdef USE_COLOR
+            float hair = vColor.r;
+          #else
+            float hair = 0.0;
+          #endif
+          diffuseColor.rgb = mix(vec3(lum0), diffuseColor.rgb, 0.68) * vec3(0.97, 0.97, 1.0);
+          { vec3 q = (vLocS - vec3(-0.0144, 0.4836, -0.0043)) / 0.4885;
+            diffuseColor.rgb = mix(diffuseColor.rgb, skinTone(q, uPores), skinSeam(q.z) * (1.0 - hair) * smoothstep(0.07, 0.2, lum0)); }   // lo oscuro de la textura (delineado) no se pinta de piel
+          // borde del parpado donde nacen las pestañas: piel mas oscura y apagada, raices marron oscuro
+          // pestañas: negras de raiz a punta (la textura de Tripo las tenia color piel)
+          // tL: 0 en la raiz, 1 en la punta (distancia a la piel)
+          float tL = clamp((length(vLocS - vec3(-0.0144, 0.4836, -0.0043)) - 0.47) / 0.13, 0.0, 1.0);
+          // veta fina del pelo (de la textura original) + raiz casi negra que pasa a castaño muy oscuro en la punta
+          float streak = 0.7 + 0.5 * smoothstep(0.15, 0.75, lum0);
+          vec3 hairCol = mix(vec3(0.0045, 0.0036, 0.0031), vec3(0.010, 0.0072, 0.0055), tL * tL) * streak;
+          diffuseColor.rgb = mix(diffuseColor.rgb, hairCol, hair);
+          // la punta se afina: se va transparentando
+          diffuseColor.a *= 1.0 - hair * smoothstep(0.5, 1.0, tL) * 0.92;`)
+          .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+          roughnessFactor = max(roughnessFactor, mix(0.5, 0.62, hair));`)
+          .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+          reflectedLight.directSpecular *= mix(1.0, 0.04, hair);
+          reflectedLight.indirectSpecular *= mix(1.0, 0.04, hair);
+          // brillo de pelo (anisotropico, a lo largo de la hebra) en vez del brillo de plastico
+          {
+            vec3 V = normalize(vViewPosition);
+            vec3 Lk = normalize((viewMatrix * vec4(-1.6, 1.4, 1.8, 0.0)).xyz);
+            vec3 Hh = normalize(Lk + V);
+            float th = dot(normalize(vHairT), Hh);
+            float aniso = pow(sqrt(max(1.0 - th * th, 0.0)), 70.0);
+            reflectedLight.directSpecular += hair * aniso * vec3(0.035, 0.03, 0.025) * (1.0 - tL);
+            // a contraluz la punta deja pasar un poco de luz calida
+            reflectedLight.directDiffuse += hair * tL * vec3(0.010, 0.005, 0.003);
+          }`);
+      };
+      m.needsUpdate = true;
+    }
+  });
+  rig.add(shell);
+  if (LOOK === 4) rig.children.forEach(o => { if (o !== eye) o.visible = false; });
+  document.getElementById('load').style.opacity = 0;
+  canvas.classList.add('on');
+  intro();
+}, (e) => { if (e.total) document.getElementById('pct').textContent = Math.round(e.loaded / e.total * 100); }, (err) => { document.getElementById('load').textContent = 'GLB ERR ' + err.message; });
+
+// ---- encuadre ----
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  // que el ojo ocupe ~70% del lado corto
+  const fit = Math.max(1.55, 1.3 / camera.aspect);
+  camera.userData.dist = fit / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+// ---- input ----
+const ptr = new THREE.Vector2(0, 0);   // -1..1
+let lastInput = -10, touching = false;
+let spd = 0, lastXY = null, scare = -10, flip = { t0: -10 };
+let POIS = [];   // puntos que mira cuando se aburre (coordenadas -1..1); la portada le manda los de sus textos
+function setPtr(x, y) {
+  const now = performance.now() / 1000;
+  if (lastXY) { const dt = Math.max(now - lastXY[2], 1 / 240), v = Math.hypot(x - lastXY[0], y - lastXY[1]) / dt; spd = Math.max(spd * 0.8, v); }
+  lastXY = [x, y, now];
+  ptr.set(x / innerWidth * 2 - 1, -(y / innerHeight * 2 - 1)); lastInput = now; moverScan(); }
+// la ventana sigue al mouse en el mismo evento (no espera al render 3D): aunque la compu vaya lenta, el marco no se atrasa
+function moverScan() { const sw = document.getElementById('scanw'); if (!sw || LOOK !== 3) return; const h = (typeof POST !== 'undefined' && POST.half) || 130;
+  sw.style.transform = `translate(${(ptr.x * .5 + .5) * innerWidth}px,${(.5 - ptr.y * .5) * innerHeight}px) translate(-50%,-50%)`; }   // centrado: no se corre cuando cambia de tamaño
+function clickAt(x, y) {   // click sobre el ojo (cerca del centro) = da la vuelta y muestra el tatuaje
+  const nx = x / innerWidth * 2 - 1, ny = -(y / innerHeight * 2 - 1);
+  if (Math.hypot(nx * innerWidth / innerHeight, ny) < 0.55 && performance.now() / 1000 - flip.t0 > 2.6) flip.t0 = performance.now() / 1000; }
+addEventListener('pointermove', (e) => setPtr(e.clientX, e.clientY), { passive: true });
+// embebido en la portada: el hero le pasa el mouse (el iframe no recibe eventos) y el hover de links
+addEventListener('message', (e) => { const d = e.data || {}; if (d.t === 'ptr') setPtr(d.x * innerWidth, d.y * innerHeight); if (d.t === 'pupila') pupilTarget = d.v ? 1.95 : (LOOK === 2 ? 1.15 : 1.4);
+  if (d.t === 'pois') POIS = d.list;
+  // arrastre desde la portada (el iframe no recibe eventos): mismo giro con inercia que en el lab
+  const X = d.x * innerWidth, Y = d.y * innerHeight;
+  if (d.t === 'down') { orb.drag = true; orb.lx = orb.dx0 = X; orb.ly = orb.dy0 = Y; orb.vx = orb.vy = 0; touching = !!d.touch; }
+  if (d.t === 'drag' && orb.drag) { const k = 5.5 / Math.min(innerWidth, innerHeight), dx = (X - orb.lx) * k, dy = (Y - orb.ly) * k;
+    orb.y += dx; orb.x = THREE.MathUtils.clamp(orb.x + dy, -1.1, 1.1); orb.vx = dy * 60; orb.vy = dx * 60; orb.lx = X; orb.ly = Y; }
+  if (d.t === 'up' && orb.drag) { if (Math.hypot(X - orb.dx0, Y - orb.dy0) < 6) clickAt(X, Y); endDrag(); } });
+// arrastrar = girar el ojo (con inercia); al soltar vuelve solo al frente
+const orb = { x: 0, y: 0, vx: 0, vy: 0, drag: false, lx: 0, ly: 0, released: -10 };
+canvas.addEventListener('pointerdown', (e) => {
+  setPtr(e.clientX, e.clientY); touching = e.pointerType === 'touch';
+  orb.drag = true; orb.lx = e.clientX; orb.ly = e.clientY; orb.vx = orb.vy = 0;
+  canvas.setPointerCapture(e.pointerId); document.documentElement.classList.add('drag');
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (!orb.drag) return;
+  const k = 5.5 / Math.min(innerWidth, innerHeight);
+  const dx = (e.clientX - orb.lx) * k, dy = (e.clientY - orb.ly) * k;
+  orb.y += dx; orb.x = THREE.MathUtils.clamp(orb.x + dy, -1.1, 1.1);
+  orb.vx = dy * 60; orb.vy = dx * 60; orb.lx = e.clientX; orb.ly = e.clientY;
+});
+canvas.addEventListener('pointerdown', (e) => { orb.dx0 = e.clientX; orb.dy0 = e.clientY; });
+canvas.addEventListener('pointerup', (e) => { if (Math.hypot(e.clientX - orb.dx0, e.clientY - orb.dy0) < 6) clickAt(e.clientX, e.clientY); });
+const endDrag = () => { if (!orb.drag) return; orb.drag = false; touching = false; orb.released = performance.now() / 1000; document.documentElement.classList.remove('drag'); };
+canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
+
+// pupila: se dilata sobre links/botones
+let pupilTarget = LOOK === 2 ? 1.15 : 1.4;
+document.addEventListener('pointerover', (e) => { if (e.target.closest('a,button')) pupilTarget = 1.95; });
+document.addEventListener('pointerout', (e) => { if (e.target.closest('a,button')) pupilTarget = LOOK === 2 ? 1.15 : 1.4; });
+
+function intro() {}
+
+// ---- loop ----
+const clock = new THREE.Clock();
+const look = new THREE.Vector2(), tilt = new THREE.Vector2();
+const wander = new THREE.Vector2(), wanderT = new THREE.Vector2();
+let wanderNext = 0, pupil = 1, sacc = new THREE.Vector2();
+const tmpQ = new THREE.Quaternion(), tmpE = new THREE.Euler(), invM = new THREE.Matrix4(), v3 = new THREE.Vector3();
+const rotM = new THREE.Matrix4();
+const HOVERNONE = matchMedia('(hover: none)').matches;
+let visible = true, frames = 0, fpsT = 0;
+new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
+
+function tick() {
+  requestAnimationFrame(tick);
+  if (!window.__force && (!visible || document.hidden)) { clock.getDelta(); return; }
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime, nowS = performance.now() / 1000;   // nowS: mismo reloj que lastInput y flip (antes se mezclaban y la ventana no aparecia)
+  // si va lento, baja la resolucion (una vez por segundo)
+  frames++; fpsT += dt;
+  if (fpsT > 1) { const fps = frames / fpsT; frames = 0; fpsT = 0;
+    if (fps < 45 && DPR > 0.75) { DPR = Math.max(0.75, DPR - 0.25); renderer.setPixelRatio(DPR); resize(); }
+    else if (fps > 58 && DPR < Math.min(devicePixelRatio, 1.5)) { DPR = Math.min(Math.min(devicePixelRatio, 1.5), DPR + 0.25); renderer.setPixelRatio(DPR); resize(); } }
+
+  // objetivo: cursor, o deambular si nadie toca hace rato
+  const idle = nowS - lastInput > 3.5 || (HOVERNONE && !touching && nowS - lastInput > 2);
+  const pois = POIS.length ? POIS : [...document.querySelectorAll('.t a,.hud')].map(el => { const r = el.getBoundingClientRect(); return [(r.left + r.width / 2) / innerWidth * 2 - 1, -((r.top + r.height / 2) / innerHeight * 2 - 1)]; });
+  if (t > wanderNext) {
+    if (pois.length && Math.random() < 0.7) { const p = pois[Math.floor(Math.random() * pois.length)]; wanderT.set(p[0], p[1]); }   // se aburre: lee los textos
+    else wanderT.set((Math.random() * 2 - 1) * 0.7, (Math.random() * 2 - 1) * 0.45);
+    wanderNext = t + 0.9 + Math.random() * 2.0; }
+  // se asusta: mouse muy rapido = sacudon, pupila chiquita
+  spd *= Math.exp(-dt * 5);
+  if (spd > 2600 && t - scare > 1.2) { scare = t; sacc.set((Math.random() - .5) * 0.22, (Math.random() - .5) * 0.18); }
+  const susto = Math.max(0, 1 - (t - scare) / 0.9);
+  wander.lerp(wanderT, 1 - Math.exp(-dt * 9));            // movimientos tipo sacada
+  const target = idle ? wander : ptr;
+
+  // micro-sacadas (temblor natural)
+  if (Math.random() < dt * 2.2) sacc.set((Math.random() - .5) * 0.035, (Math.random() - .5) * 0.035);
+  sacc.multiplyScalar(Math.exp(-dt * (susto > 0 ? 3 : 6)));
+
+  look.lerp(target, 1 - Math.exp(-dt * (idle ? 12 : 22)));
+  tilt.lerp(target, 1 - Math.exp(-dt * 3.5));
+
+  // globo: gira dentro de los parpados
+  const yaw = THREE.MathUtils.clamp(look.x * 0.42 + sacc.x, -0.42, 0.42);
+  const pitch = THREE.MathUtils.clamp(look.y * 0.26 + sacc.y, -0.26, 0.26);
+  tmpQ.setFromEuler(tmpE.set(-pitch, yaw, 0, 'YXZ'));
+  eye.quaternion.copy(tmpQ).multiply(REST);
+
+  // todo el ojo se ladea un poco + respiracion
+  // giro del usuario: inercia y, pasados 2.5 s, vuelta suave al frente
+  if (!orb.drag) {
+    orb.y += orb.vy * dt; orb.x = THREE.MathUtils.clamp(orb.x + orb.vx * dt, -1.1, 1.1);
+    const damp = Math.exp(-dt * 3); orb.vx *= damp; orb.vy *= damp;
+    if (performance.now() / 1000 - orb.released > 2.5) {
+      orb.y = Math.atan2(Math.sin(orb.y), Math.cos(orb.y));   // camino corto al frente
+      const k = 1 - Math.exp(-dt * 2.2); orb.y -= orb.y * k; orb.x -= orb.x * k;
+    }
+  }
+  const fu = nowS - flip.t0, ez = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const vuelta = fu < 0 ? 0 : fu < 0.7 ? ez(fu / 0.7) : fu < 1.9 ? 1 : fu < 2.6 ? 1 - ez((fu - 1.9) / 0.7) : 0;
+  rig.rotation.set(-tilt.y * 0.12 + Math.sin(t * 0.6) * 0.006 + orb.x + Math.sin(t * 47) * 0.012 * susto, tilt.x * 0.17 + orb.y + vuelta * Math.PI, Math.sin(t * 0.35) * 0.01, 'YXZ');
+
+  // camara: dolly lento
+  const d = camera.userData.dist * (1 + Math.sin(t * 0.25) * 0.012);
+  camera.position.set(C.x + tilt.x * 0.05, C.y + tilt.y * 0.03, C.z + d);
+  camera.lookAt(C);
+
+  // pupila: dilata en links, se achica cuando miras lejos del centro (mas luz), respira
+  const far = Math.min(1, ptr.length());
+  // linterna: la luz sigue al cursor en un plano delante del ojo
+  v3.set(ptr.x, ptr.y, 0.5).unproject(camera).sub(camera.position).normalize();
+  const kz = (C.z + 0.9 - camera.position.z) / v3.z; flash.position.copy(camera.position).addScaledVector(v3, kz);
+  const inside = nowS - lastInput < 3.5 ? 1 : 0; flash.intensity += ((inside ? 0.9 : 0) - flash.intensity) * (1 - Math.exp(-dt * 4));
+  const apunta = Math.max(0, 1 - ptr.length() / 0.35) * inside;
+  const pt = pupilTarget * (1.08 - far * 0.18) * (1 - 0.42 * apunta) * (1 - 0.45 * susto) + Math.sin(t * 0.9) * 0.025;
+  pupil += (pt - pupil) * (1 - Math.exp(-dt * 7));
+  U.uPupil.value = pupil;
+
+
+  U.uEyeRot.value.setFromMatrix4(rotM.makeRotationFromQuaternion(eye.quaternion));
+  // camara en espacio local del globo (para la refraccion del iris)
+  eye.updateWorldMatrix(true, false);
+  U.uCamLocal.value.copy(camera.position).applyMatrix4(invM.copy(eye.matrixWorld).invert());
+
+  if (LOOK === 3) {
+    const w = renderer.domElement.width, h = renderer.domElement.height;
+    if (!POST.rt || POST.rt.width !== w || POST.rt.height !== h) { POST.rt && POST.rt.dispose(); POST.rt = new THREE.WebGLRenderTarget(w, h); POST.m.uniforms.tx.value = POST.rt.texture; POST.m.uniforms.res.value.set(w, h); }
+    const FJ = new URLSearchParams(location.search).get('fijo');   // solo para capturas: cursor fijo, ventana abierta
+    if (FJ) { const [fx, fy] = FJ.split(',').map(Number); ptr.set(fx, fy); lastInput = nowS; POST.on = 1; moverScan(); }
+    const on = nowS - lastInput < 3.5 ? 1 : 0; POST.on += (on - POST.on) * (1 - Math.exp(-dt * 6));
+    POST.m.uniforms.uOn.value = POST.on; POST.m.uniforms.uT.value = t; POST.m.uniforms.uSpd.value = Math.min(1, spd / 3200);
+    POST.m.uniforms.uM.value.set((ptr.x * .5 + .5) * w, (ptr.y * .5 + .5) * h); POST.m.uniforms.uDpr.value = renderer.getPixelRatio(); POST.m.uniforms.uWin.value = 130 * renderer.getPixelRatio() * (POST.m.uniforms.uMarco.value > 4.5 ? 1 : 1);
+    if (POST.m.uniforms.uMarco.value > 4.5) { const sw = POST.sw || (POST.sw = document.getElementById('scanw')), half = 130 * POST.on;
+      sw.style.opacity = POST.on.toFixed(3); sw.style.width = sw.style.height = (half * 2) + 'px';
+      POST.half = half;
+      if ((frames & 3) === 0) { document.getElementById('scanxy').textContent = `x ${ptr.x.toFixed(2)} / y ${ptr.y.toFixed(2)}`; document.getElementById('scanpu').textContent = `pupil ${pupil.toFixed(2)}`; } }
+    renderer.setRenderTarget(POST.rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(POST.s, POST.c);
+  } else renderer.render(scene, camera);
+}
+const POST = { on: 0, rt: null, s: new THREE.Scene(), c: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1),
+  m: new THREE.ShaderMaterial({ uniforms: { tx: { value: null }, res: { value: new THREE.Vector2(1, 1) }, uM: { value: new THREE.Vector2() }, uSpd: { value: 0 }, uT: { value: 0 }, uWin: { value: 130 }, uOn: { value: 0 }, uMarco: { value: +(new URLSearchParams(location.search).get('marco') || 5) }, uDith: { value: +(new URLSearchParams(location.search).get('dith') || 5) }, uDpr: { value: 1 } }, depthTest: false,
+    vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+    fragmentShader: `varying vec2 vU; uniform sampler2D tx; uniform vec2 res; uniform vec2 uM; uniform float uSpd, uT, uWin, uOn, uMarco, uDith, uDpr;
+      float hs(float n){ return fract(sin(n * 91.7) * 43758.5); }
+      float bay(vec2 p){ ivec2 q = ivec2(mod(p, 4.0)); int i = q.x + q.y * 4;
+        float m[16]; m[0]=0.;m[1]=8.;m[2]=2.;m[3]=10.;m[4]=12.;m[5]=4.;m[6]=14.;m[7]=6.;m[8]=3.;m[9]=11.;m[10]=1.;m[11]=9.;m[12]=15.;m[13]=7.;m[14]=13.;m[15]=5.;
+        for (int k = 0; k < 16; k++) if (k == i) return (m[k] + .5) / 16.; return .5; }
+      void main(){
+        vec2 f = vU * res;
+        // punto mas grande cuanto mas cerca del cursor esta el ojo (centro de pantalla): de 2 a 4 px
+        float near = 1.0 - clamp(length(uM - res * .5) / (min(res.x, res.y) * .6), 0., 1.);
+        float cs = uDith > 4.5 ? max(2.0, floor(4.0 * uDpr + .5)) : 2.0;   // 5 = como el dither de After de la portada: pixel de 6px
+        // mouse rapido: las filas de puntos se corren (glitch), se calma solo
+        float row = floor(f.y / (cs * 6.0));
+        f.x += (hs(row + floor(uT * 14.0)) - .5) * 14.0 * uSpd * step(.8, hs(row * 3.1 + floor(uT * 9.0)));
+        vec2 px = floor(f / cs); vec3 c = texture2D(tx, clamp((px * cs + cs * .5) / res, 0., 1.)).rgb;
+        float l0 = pow(dot(c, vec3(.3, .59, .11)), 1.0 / 2.2), l = clamp(pow(l0, 1.6) * 1.05, 0., 1.);   // curva oscura: solo las luces quedan blancas
+        vec3 o;
+        if (uDith > 4.5) {                                                                             // 5 el de After: casi todo negro, blanco solo en las luces, bordes picados
+          float th = 0.6 + (hs(px.x * 1.7 + px.y * 57.3) - .5) * 0.3;
+          o = vec3(step(th, l0)); }
+        else if (uDith < 1.5) o = vec3(step(bay(px), l));                                                   // 1 bayer oscuro
+        else if (uDith < 2.5) {                                                                        // 2 trama de puntos redondos (halftone) a 45 grados
+          vec2 g = mat2(.7071, -.7071, .7071, .7071) * gl_FragCoord.xy / 5.0; vec2 q = fract(g) - .5;
+          vec3 c2 = texture2D(tx, vU).rgb; float lh = clamp(pow(pow(dot(c2, vec3(.3, .59, .11)), 1.0 / 2.2), 1.6) * 1.05, 0., 1.);
+          o = vec3((1.0 - smoothstep(sqrt(lh) * .5 - .06, sqrt(lh) * .5 + .06, length(q))) * step(.03, lh)); }
+        else if (uDith < 3.5) {                                                                        // 3 lineas horizontales (scan), grosor segun la luz
+          float y = fract(gl_FragCoord.y / 4.0); vec3 c2 = texture2D(tx, vU).rgb;
+          float lh = clamp(pow(pow(dot(c2, vec3(.3, .59, .11)), 1.0 / 2.2), 1.5), 0., 1.);
+          o = vec3(step(abs(y - .5) * 2.0, lh)); }
+        else o = vec3(floor(l * 3.0 + bay(px)) / 3.0) * vec3(.92, .92, .9);                           // 4 cuatro grises (no tan duro)
+        // ventana a color alrededor del cursor (como la mira de la portada): marco negro + filete blanco + esquinas
+        vec2 d = abs(gl_FragCoord.xy - uM); float w = uWin * uOn, m = max(d.x, d.y), rr = length(d);
+        vec3 col = pow(texture2D(tx, vU).rgb, vec3(1.0 / 2.2));
+        if (uOn > .01) {
+          if (uMarco < 1.5) {            // 1 mira: marco negro + filete + esquinas
+            if (m < w) o = m > w - 6.0 ? vec3(0.) : (m > w - 7.0 ? vec3(1.) : col);
+            if (m > w + 6.0 && m < w + 8.0 && min(d.x, d.y) > w - 16.0) o = vec3(1.);
+          } else if (uMarco < 2.5) {     // 2 solo esquinas finas, sin marco
+            if (m < w) o = col;
+            if (m > w + 2.0 && m < w + 3.5 && min(d.x, d.y) > w - 20.0) o = vec3(1.);
+          } else if (uMarco < 3.5) {     // 3 lente redonda con aro fino
+            if (rr < w) o = col;
+            if (rr > w + 2.0 && rr < w + 3.5) o = vec3(1.);
+          } else if (uMarco > 4.5) {     // 5 cuadrado tecnico: el color adentro, el marco es HTML (.scanw)
+            if (m < w) o = col;
+          } else {                        // 4 sin marco: el dither se disuelve en color de a poco
+            float k = smoothstep(w * 1.15, w * 0.55, rr); float th = bay(px);
+            o = mix(o, col, step(th, k)); }
+        }
+        gl_FragColor = vec4(o, 1.); }` }) };
+POST.s.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), POST.m));
+tick();
+// debug (solo lab): fuerza estados y renderiza un cuadro
+window.__eye = { renderer, scene, camera, ptr, U, eye, rig, step: (n = 1) => { window.__force = true; for (let i = 0; i < n; i++) tick(); window.__force = false; } };
+</script>
+</body>
+</html>

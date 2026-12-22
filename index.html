@@ -3531,6 +3531,39 @@ html.pre-on,html.pre-on body{overflow:hidden}
     <a href="#contacto" class="menu-talk" data-es="[ contactame acá ]" data-it="[ scrivi a me ]" data-deu="[ reden wir? ]">[ let's talk ]</a>
   </aside>
 
+<script>
+/* PROPUESTA (local, ?ojo3d): el ojo 3D de Tripo (eye-lab.html v11) en vivo en lugar del video, mira al mouse.
+   El iframe no recibe el mouse (pointer-events:none, asi las letras y links siguen andando); el hero se lo pasa. */
+(() => {
+  // escritorio (mouse fino, pantalla ancha): ojo 3D con dither + cuadrado. Celular/tablet: queda el video de siempre (anda con el scroll).
+  // ?ojo3d=0 fuerza el video; ?ojo3d=N fuerza el 3D con el look N.
+  const Q = location.search.match(/[?&]ojo3d=?(\d?)/), ahorro = navigator.connection && navigator.connection.saveData;
+  const escritorio = matchMedia('(hover: hover) and (pointer: fine)').matches && innerWidth > 900 && !ahorro;
+  if (Q ? Q[1] === '0' : !escritorio) return;
+  document.documentElement.classList.add('ojo3d');
+  const st = document.createElement('style');
+  st.textContent = 'html.ojo3d .hero .eye-vid,html.ojo3d .eye-scan{display:none!important}html.ojo3d .hero{touch-action:pan-y}html.ojo3d .hero.ojo-arr,html.ojo3d .hero.ojo-arr *{user-select:none}html.ojo3d .ojo3d-f{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;z-index:1;background:#000}';
+  document.head.appendChild(st);
+  addEventListener('DOMContentLoaded', () => {
+    const h = document.querySelector('.hero'); if (!h) return;
+    const f = document.createElement('iframe'); f.className = 'ojo3d-f'; f.src = 'eye-lab-v12.html?v=2&embed&look=' + ((location.search.match(/ojo3d=(\d)/) || [0, 3])[1]); f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+    h.prepend(f);
+    addEventListener('pointermove', e => { const r = f.getBoundingClientRect(); f.contentWindow && f.contentWindow.postMessage({ t: 'ptr', x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }, '*'); }, { passive: true });
+    document.addEventListener('pointerover', e => { if (e.target.closest('a,button')) f.contentWindow.postMessage({ t: 'pupila', v: 1 }, '*'); });
+    // tocar y arrastrar = girar el ojo (click corto = da la vuelta); en celular solo el arrastre horizontal, el vertical sigue scrolleando
+    const pos = e => { const r = f.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; };
+    let arr = false;
+    h.addEventListener('pointerdown', e => { if (e.button > 0 || e.target.closest('a,button')) return; arr = true; h.classList.add('ojo-arr');
+      f.contentWindow.postMessage({ t: 'down', touch: e.pointerType === 'touch', ...pos(e) }, '*'); });
+    addEventListener('pointermove', e => { if (arr) f.contentWindow.postMessage({ t: 'drag', ...pos(e) }, '*'); }, { passive: true });
+    const fin = e => { if (!arr) return; arr = false; h.classList.remove('ojo-arr'); f.contentWindow.postMessage({ t: 'up', ...pos(e) }, '*'); };
+    addEventListener('pointerup', fin); addEventListener('pointercancel', fin);
+    f.addEventListener('load', () => { const r = f.getBoundingClientRect(); f.contentWindow.postMessage({ t: 'pois', list: [...h.querySelectorAll('p,span,a')].filter(el => el.offsetWidth && el.textContent.trim().length > 3).slice(0, 14)
+      .map(el => { const q = el.getBoundingClientRect(); return [((q.left + q.width / 2 - r.left) / r.width) * 2 - 1, -(((q.top + q.height / 2 - r.top) / r.height) * 2 - 1)]; }) }, '*'); });
+    document.addEventListener('pointerout', e => { if (e.target.closest('a,button')) f.contentWindow.postMessage({ t: 'pupila', v: 0 }, '*'); });
+  });
+})();
+</script>
   <section class="hero">
     <video class="eye-vid" src="eye_steady.mp4?v=2" poster="eye-steady-poster.jpg" preload="auto" autoplay="" muted="" loop="" playsinline="" aria-label="digitalpaula"></video>
     <div class="eye-scan" id="eyeScan" aria-hidden="true">
