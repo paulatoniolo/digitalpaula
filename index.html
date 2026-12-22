@@ -3507,7 +3507,9 @@ html.pre-on,html.pre-on body{overflow:hidden}
     setTimeout(paso, 16); }
   function abrir(){ setTimeout(() => { pre.classList.add('abre'); document.documentElement.classList.remove('pre-on'); if (window.__lenis) window.__lenis.start(); }, 150);
     setTimeout(() => pre.remove(), 1000); }
-  requestAnimationFrame(paso);
+  /* arranca en el primer cuadro pintado; si el navegador no pinta (pestaña en segundo plano), igual arranca a los 400 ms */
+  let arranco = false; const go = () => { if (arranco) return; arranco = true; paso(); };
+  requestAnimationFrame(go); setTimeout(go, 400);
 })();
 </script>
 <div class="scue" aria-hidden="true"><span data-es="scroll" data-it="scroll" data-deu="scroll">scroll</span><i></i></div>
