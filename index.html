@@ -3546,7 +3546,7 @@ html.pre-on,html.pre-on body{overflow:hidden}
   document.head.appendChild(st);
   addEventListener('DOMContentLoaded', () => {
     const h = document.querySelector('.hero'); if (!h) return;
-    const f = document.createElement('iframe'); f.className = 'ojo3d-f'; f.src = 'eye-lab-v12.html?v=2&embed&look=' + ((location.search.match(/ojo3d=(\d)/) || [0, 3])[1]); f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+    const f = document.createElement('iframe'); f.className = 'ojo3d-f'; f.src = 'eye-lab-v12.html?v=3&embed&look=' + ((location.search.match(/ojo3d=(\d)/) || [0, 3])[1]); f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
     h.prepend(f);
     addEventListener('pointermove', e => { const r = f.getBoundingClientRect(); f.contentWindow && f.contentWindow.postMessage({ t: 'ptr', x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }, '*'); }, { passive: true });
     document.addEventListener('pointerover', e => { if (e.target.closest('a,button')) f.contentWindow.postMessage({ t: 'pupila', v: 1 }, '*'); });
@@ -3556,8 +3556,10 @@ html.pre-on,html.pre-on body{overflow:hidden}
     h.addEventListener('pointerdown', e => { if (e.button > 0 || e.target.closest('a,button')) return; arr = true; h.classList.add('ojo-arr');
       f.contentWindow.postMessage({ t: 'down', touch: e.pointerType === 'touch', ...pos(e) }, '*'); });
     addEventListener('pointermove', e => { if (arr) f.contentWindow.postMessage({ t: 'drag', ...pos(e) }, '*'); }, { passive: true });
+    setInterval(() => { if (arr) f.contentWindow.postMessage({ t: 'sigo' }, '*'); }, 400);   // aviso de 'sigo apretando' aunque no se mueva
     const fin = e => { if (!arr) return; arr = false; h.classList.remove('ojo-arr'); f.contentWindow.postMessage({ t: 'up', ...pos(e) }, '*'); };
     addEventListener('pointerup', fin); addEventListener('pointercancel', fin);
+    document.addEventListener('pointerleave', fin); addEventListener('blur', () => fin({ clientX: 0, clientY: 0 }));   // soltar fuera de la ventana tambien cuenta
     f.addEventListener('load', () => { const r = f.getBoundingClientRect(); f.contentWindow.postMessage({ t: 'pois', list: [...h.querySelectorAll('p,span,a')].filter(el => el.offsetWidth && el.textContent.trim().length > 3).slice(0, 14)
       .map(el => { const q = el.getBoundingClientRect(); return [((q.left + q.width / 2 - r.left) / r.width) * 2 - 1, -(((q.top + q.height / 2 - r.top) / r.height) * 2 - 1)]; }) }, '*'); });
     document.addEventListener('pointerout', e => { if (e.target.closest('a,button')) f.contentWindow.postMessage({ t: 'pupila', v: 0 }, '*'); });

@@ -455,11 +455,11 @@ function clickAt(x, y) {   // click sobre el ojo (cerca del centro) = da la vuel
 addEventListener('pointermove', (e) => setPtr(e.clientX, e.clientY), { passive: true });
 // embebido en la portada: el hero le pasa el mouse (el iframe no recibe eventos) y el hover de links
 addEventListener('message', (e) => { const d = e.data || {}; if (d.t === 'ptr') setPtr(d.x * innerWidth, d.y * innerHeight); if (d.t === 'pupila') pupilTarget = d.v ? 1.95 : (LOOK === 2 ? 1.15 : 1.4);
-  if (d.t === 'pois') POIS = d.list;
+  if (d.t === 'pois') POIS = d.list; if (d.t === 'sigo') orb.lastMsg = performance.now();
   // arrastre desde la portada (el iframe no recibe eventos): mismo giro con inercia que en el lab
   const X = d.x * innerWidth, Y = d.y * innerHeight;
-  if (d.t === 'down') { orb.drag = true; orb.lx = orb.dx0 = X; orb.ly = orb.dy0 = Y; orb.vx = orb.vy = 0; touching = !!d.touch; }
-  if (d.t === 'drag' && orb.drag) { const k = 5.5 / Math.min(innerWidth, innerHeight), dx = (X - orb.lx) * k, dy = (Y - orb.ly) * k;
+  if (d.t === 'down') { orb.lastMsg = performance.now(); orb.drag = true; orb.lx = orb.dx0 = X; orb.ly = orb.dy0 = Y; orb.vx = orb.vy = 0; touching = !!d.touch; }
+  if (d.t === 'drag' && orb.drag) { orb.lastMsg = performance.now(); const k = 5.5 / Math.min(innerWidth, innerHeight), dx = (X - orb.lx) * k, dy = (Y - orb.ly) * k;
     orb.y += dx; orb.x = THREE.MathUtils.clamp(orb.x + dy, -1.1, 1.1); orb.vx = dy * 60; orb.vy = dx * 60; orb.lx = X; orb.ly = Y; }
   if (d.t === 'up' && orb.drag) { if (Math.hypot(X - orb.dx0, Y - orb.dy0) < 6) clickAt(X, Y); endDrag(); } });
 // arrastrar = girar el ojo (con inercia); al soltar vuelve solo al frente
@@ -538,12 +538,15 @@ function tick() {
 
   // todo el ojo se ladea un poco + respiracion
   // giro del usuario: inercia y, pasados 2.5 s, vuelta suave al frente
+  if (orb.drag && orb.lastMsg && performance.now() - orb.lastMsg > 1200) { orb.lastMsg = 0; endDrag(); }
   if (!orb.drag) {
     orb.y += orb.vy * dt; orb.x = THREE.MathUtils.clamp(orb.x + orb.vx * dt, -1.1, 1.1);
-    const damp = Math.exp(-dt * 3); orb.vx *= damp; orb.vy *= damp;
-    if (performance.now() / 1000 - orb.released > 2.5) {
-      orb.y = Math.atan2(Math.sin(orb.y), Math.cos(orb.y));   // camino corto al frente
-      const k = 1 - Math.exp(-dt * 2.2); orb.y -= orb.y * k; orb.x -= orb.x * k;
+    const damp = Math.exp(-dt * 4); orb.vx *= damp; orb.vy *= damp;
+    // SIEMPRE vuelve al frente: un toque de envion y enseguida el resorte lo trae (camino corto)
+    if (performance.now() / 1000 - orb.released > 0.5) {
+      orb.vx *= damp; orb.vy *= damp;
+      orb.y = Math.atan2(Math.sin(orb.y), Math.cos(orb.y));
+      const k = 1 - Math.exp(-dt * 3); orb.y -= orb.y * k; orb.x -= orb.x * k;
     }
   }
   const fu = nowS - flip.t0, ez = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
