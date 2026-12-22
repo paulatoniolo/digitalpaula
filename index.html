@@ -3490,7 +3490,7 @@ html.pre-on,html.pre-on body{overflow:hidden}
   function paso(){ const ahora = performance.now(); if (!t0) t0 = tp = ahora; const dt = Math.min(.1, (ahora - tp) / 1000); tp = ahora; const t = ahora - t0, techo = Math.min(1, t / MIN);
     if (parcial >= .79 && parcial < .97) { parcial = Math.min(.97, parcial + dt * .07); calc(); }
     const meta = Math.min(techo, listo ? 1 : Math.min(real, .97));   // techo: se ve avanzar aunque todo venga de la cache
-    shown += (meta - shown) * (1 - Math.exp(-dt * 14));   // por tiempo, no por cuadro: igual de fluida aunque la compu dibuje lento if (shown > .995) shown = 1;
+    /* por tiempo, no por cuadro: igual de fluida aunque la compu dibuje lento */ shown += (meta - shown) * (1 - Math.exp(-dt * 14)); if (shown > .995) shown = 1;
     ln.style.transform = 'scaleX(' + shown + ')'; pn.textContent = String(Math.round(shown * 100)).padStart(3, '0') + '%';
     if (!listo && ((real >= 1 && t >= MIN) || t >= MAXr)) listo = true;
     if (listo && techo >= 1 && shown >= 1) return abrir();
