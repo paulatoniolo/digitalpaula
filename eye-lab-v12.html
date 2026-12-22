@@ -354,6 +354,7 @@ function makeLidRim() {
 // ---- cascara (parpados, piel) ----
 const draco = new DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
 const loader = new GLTFLoader().setDRACOLoader(draco);
+function aPadre(m) { if (parent !== window) parent.postMessage(m, '*'); }
 loader.load('eye/shell.glb?v11', (g) => {
   const shell = g.scene;
   shell.position.copy(C).multiplyScalar(-1);
@@ -422,7 +423,10 @@ vec3 skinTone(vec3 p, sampler2D pt){ vec3 b = abs(p); b /= (b.x + b.y + b.z);
   document.getElementById('load').style.opacity = 0;
   canvas.classList.add('on');
   intro();
-}, (e) => { if (e.total) document.getElementById('pct').textContent = Math.round(e.loaded / e.total * 100); }, (err) => { document.getElementById('load').textContent = 'GLB ERR ' + err.message; });
+  // a la pantalla de carga de la portada: listo recien cuando ya se dibujo el ojo con el modelo
+  requestAnimationFrame(() => requestAnimationFrame(() => aPadre({ t: 'eyelisto' })));
+}, (e) => { if (e.total) { document.getElementById('pct').textContent = Math.round(e.loaded / e.total * 100); aPadre({ t: 'eyeprog', p: e.loaded / e.total }); } },
+   (err) => { document.getElementById('load').textContent = 'GLB ERR ' + err.message; aPadre({ t: 'eyelisto' }); });
 
 // ---- encuadre ----
 function resize() {
@@ -455,7 +459,7 @@ function clickAt(x, y) {   // click sobre el ojo (cerca del centro) = da la vuel
 addEventListener('pointermove', (e) => setPtr(e.clientX, e.clientY), { passive: true });
 // embebido en la portada: el hero le pasa el mouse (el iframe no recibe eventos) y el hover de links
 addEventListener('message', (e) => { const d = e.data || {}; if (d.t === 'ptr') setPtr(d.x * innerWidth, d.y * innerHeight); if (d.t === 'pupila') pupilTarget = d.v ? 1.95 : (LOOK === 2 ? 1.15 : 1.4);
-  if (d.t === 'pois') POIS = d.list; if (d.t === 'sigo') orb.lastMsg = performance.now();
+  if (d.t === 'pois') POIS = d.list; if (d.t === 'vis') heroVisible = !!d.v; if (d.t === 'sigo') orb.lastMsg = performance.now();
   // arrastre desde la portada (el iframe no recibe eventos): mismo giro con inercia que en el lab
   const X = d.x * innerWidth, Y = d.y * innerHeight;
   if (d.t === 'down') { orb.lastMsg = performance.now(); orb.drag = true; orb.lx = orb.dx0 = X; orb.ly = orb.dy0 = Y; orb.vx = orb.vy = 0; touching = !!d.touch; }
@@ -498,10 +502,11 @@ const rotM = new THREE.Matrix4();
 const HOVERNONE = matchMedia('(hover: none)').matches;
 let visible = true, frames = 0, fpsT = 0;
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
+let heroVisible = true;   // embebido: el canvas siempre 'se ve' dentro del iframe; la portada avisa si el header esta en pantalla
 
 function tick() {
   requestAnimationFrame(tick);
-  if (!window.__force && (!visible || document.hidden)) { clock.getDelta(); return; }
+  if (!window.__force && (!visible || !heroVisible || document.hidden)) { clock.getDelta(); return; }
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime, nowS = performance.now() / 1000;   // nowS: mismo reloj que lastInput y flip (antes se mezclaban y la ventana no aparecia)
   // si va lento, baja la resolucion (una vez por segundo)
   frames++; fpsT += dt;

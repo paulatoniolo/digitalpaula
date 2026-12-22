@@ -3425,7 +3425,7 @@ window.addEventListener('DOMContentLoaded', ()=>{ if(!window.__anclaSeccion) win
 <style id="pre-css">
 /* PANTALLA DE CARGA (Paula 2026-12-21 eligio la "B": el ojo se abre). Linea que carga en el medio
    segun lo que de verdad baja el header (letras + videos del ojo); al completar se abre como un
-   parpado. Una vez por sesion (sessionStorage), minimo 1.2 s, maximo 6 s. */
+   parpado. En CADA carga (Paula: "no esta la pagina de carga"); en escritorio espera tambien al ojo 3D (hasta 12 s). */
 #pre{position:fixed;inset:0;z-index:99999;pointer-events:all}
 #pre .pl{position:absolute;left:0;right:0;height:50.5%;background:#000;transition:transform .8s cubic-bezier(.75,0,.2,1)}
 #pre .pu{top:0}#pre .pd{bottom:0}
@@ -3442,27 +3442,32 @@ html.pre-on,html.pre-on body{overflow:hidden}
 <script>
 (() => { const pre = document.getElementById('pre');
   const forzar = (location.search.match(/[?&]pre=(\d+)/) || [])[1]; // ?pre=4000 la muestra siempre, con ese minimo (para revisar)
-  if (!forzar && sessionStorage.getItem('dp-pre')) { pre.remove(); return; }
   document.documentElement.classList.add('pre-on');
   const ln = pre.querySelector('.pln'), pn = pre.querySelector('.pn'), t0 = performance.now(), MIN = forzar ? +forzar : 500, MAX = Math.max(3500, MIN);
   let real = 0, shown = 0, listo = false;
   const tareas = [];
-  const sumar = pr => tareas.push(pr.then(() => { hechas++; real = hechas / tareas.length; }, () => { hechas++; real = hechas / tareas.length; }));
+  let parcial = 0; const calc = () => { real = (hechas + parcial) / tareas.length; };
+  const sumar = pr => { tareas.push(pr.then(() => { hechas++; calc(); }, () => { hechas++; calc(); })); calc(); };
   let hechas = 0;
   // Paula: "va de 0 a 100, no es la carga real, parece eterno" -> solo cuenta lo del header (letras, primer cuadro
   // de cada video del ojo, imagenes del hero), sin esperar al 'load' de toda la pagina
+  // ojo 3D (escritorio): cuenta como una tarea mas, con su progreso de descarga; la carga espera hasta 12 s por el
+  let MAXr = MAX;
+  window.__preOjo = () => { MAXr = Math.max(MAX, 12000); let fin; sumar(new Promise(r => fin = r));
+    addEventListener('message', e => { const d = e.data || {}; /* bajada = 80% de la tarea; el resto es armar el ojo (sube despacio en paso()) */ if (d.t === 'eyeprog') { parcial = Math.max(parcial, d.p * .8); calc(); } if (d.t === 'eyelisto') { parcial = 0; fin(); } }); };
   window.__preVideo = v => sumar(new Promise(r => { if (v.readyState >= 2) return r(); v.addEventListener('loadeddata', r, {once:true}); v.addEventListener('error', r, {once:true}); }));
   sumar(new Promise(r => addEventListener('DOMContentLoaded', () => { document.querySelectorAll('.hero video').forEach(window.__preVideo);
     document.querySelectorAll('.hero img').forEach(im => sumar(im.complete ? Promise.resolve() : new Promise(q => { im.addEventListener('load', q, {once:true}); im.addEventListener('error', q, {once:true}); })));
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(r); })));
   function paso(){ const t = performance.now() - t0, techo = Math.min(1, t / MIN);
+    if (parcial >= .79 && parcial < .97) { parcial = Math.min(.97, parcial + .0012); calc(); }
     const meta = listo ? 1 : Math.min(real, .97);
     shown += (meta - shown) * .25; if (shown > .995) shown = 1;
     ln.style.transform = 'scaleX(' + shown + ')'; pn.textContent = String(Math.round(shown * 100)).padStart(3, '0') + '%';
-    if (!listo && ((real >= 1 && t >= MIN) || t >= MAX)) listo = true;
+    if (!listo && ((real >= 1 && t >= MIN) || t >= MAXr)) listo = true;
     if (listo && shown >= 1) return abrir();
     setTimeout(paso, 16); }
-  function abrir(){ sessionStorage.setItem('dp-pre', '1'); setTimeout(() => { pre.classList.add('abre'); document.documentElement.classList.remove('pre-on'); if (window.__lenis) window.__lenis.start(); }, 150);
+  function abrir(){ setTimeout(() => { pre.classList.add('abre'); document.documentElement.classList.remove('pre-on'); if (window.__lenis) window.__lenis.start(); }, 150);
     setTimeout(() => pre.remove(), 1000); }
   paso();
 })();
@@ -3540,13 +3545,13 @@ html.pre-on,html.pre-on body{overflow:hidden}
   const Q = location.search.match(/[?&]ojo3d=?(\d?)/), ahorro = navigator.connection && navigator.connection.saveData;
   const escritorio = matchMedia('(hover: hover) and (pointer: fine)').matches && innerWidth > 900 && !ahorro;
   if (Q ? Q[1] === '0' : !escritorio) return;
-  document.documentElement.classList.add('ojo3d');
+  document.documentElement.classList.add('ojo3d'); if (window.__preOjo) window.__preOjo();
   const st = document.createElement('style');
   st.textContent = 'html.ojo3d .hero .eye-vid,html.ojo3d .eye-scan{display:none!important}html.ojo3d .hero{touch-action:pan-y}html.ojo3d .hero.ojo-arr,html.ojo3d .hero.ojo-arr *{user-select:none}html.ojo3d .ojo3d-f{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;z-index:1;background:#000}';
   document.head.appendChild(st);
   addEventListener('DOMContentLoaded', () => {
     const h = document.querySelector('.hero'); if (!h) return;
-    const f = document.createElement('iframe'); f.className = 'ojo3d-f'; f.src = 'eye-lab-v12.html?v=3&embed&look=' + ((location.search.match(/ojo3d=(\d)/) || [0, 3])[1]); f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+    const f = document.createElement('iframe'); f.className = 'ojo3d-f'; f.src = 'eye-lab-v12.html?v=5&embed&look=' + ((location.search.match(/ojo3d=(\d)/) || [0, 3])[1]); f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
     h.prepend(f);
     addEventListener('pointermove', e => { const r = f.getBoundingClientRect(); f.contentWindow && f.contentWindow.postMessage({ t: 'ptr', x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }, '*'); }, { passive: true });
     document.addEventListener('pointerover', e => { if (e.target.closest('a,button')) f.contentWindow.postMessage({ t: 'pupila', v: 1 }, '*'); });
@@ -3556,7 +3561,9 @@ html.pre-on,html.pre-on body{overflow:hidden}
     h.addEventListener('pointerdown', e => { if (e.button > 0 || e.target.closest('a,button')) return; arr = true; h.classList.add('ojo-arr');
       f.contentWindow.postMessage({ t: 'down', touch: e.pointerType === 'touch', ...pos(e) }, '*'); });
     addEventListener('pointermove', e => { if (arr) f.contentWindow.postMessage({ t: 'drag', ...pos(e) }, '*'); }, { passive: true });
-    setInterval(() => { if (arr) f.contentWindow.postMessage({ t: 'sigo' }, '*'); }, 400);   // aviso de 'sigo apretando' aunque no se mueva
+    setInterval(() => { if (arr) f.contentWindow.postMessage({ t: 'sigo' }, '*'); }, 400);
+    // fuera del header el ojo deja de dibujar (no le saca GPU a los videos de abajo, ej. el About)
+    new IntersectionObserver(([en]) => { f.contentWindow && f.contentWindow.postMessage({ t: 'vis', v: en.isIntersecting }, '*'); }).observe(h);   // aviso de 'sigo apretando' aunque no se mueva
     const fin = e => { if (!arr) return; arr = false; h.classList.remove('ojo-arr'); f.contentWindow.postMessage({ t: 'up', ...pos(e) }, '*'); };
     addEventListener('pointerup', fin); addEventListener('pointercancel', fin);
     document.addEventListener('pointerleave', fin); addEventListener('blur', () => fin({ clientX: 0, clientY: 0 }));   // soltar fuera de la ventana tambien cuenta
