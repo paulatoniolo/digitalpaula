@@ -3195,6 +3195,16 @@ window.addEventListener('DOMContentLoaded', ()=>{ if(!window.__anclaSeccion) win
   .svr-c.px{image-rendering:pixelated}
   .svr-wrap.svr-limpio .svr-c{visibility:hidden}
   .svr-pct{position:absolute;z-index:3;right:var(--gmargin);bottom:clamp(28px,4vw,70px);font:400 var(--t6)/1.4 "Geist Mono",monospace;color:#fff;opacity:calc(var(--svr-a,0) * (1 - var(--svr-o,0)));text-align:right;pointer-events:none}
+  @media(max-width:760px){.svr-pct{display:none}}
+  /* CELULAR VERTICAL (Paula eligio la "B": un clip 16:9 por servicio, apilados). Sin video de fondo ni pixelado:
+     cada servicio con su nombre y su clip horizontal ENTERO debajo (services/svc-N.mp4 = los 4 s de ese servicio). */
+  .svr-wrap.svr-movil .svr-bg,.svr-wrap.svr-movil .svr-x{display:none}
+  .svr-wrap.svr-movil .svr{height:auto;min-height:0;aspect-ratio:auto;overflow:visible;padding:clamp(48px,14vw,80px) 0 clamp(40px,12vw,64px)}
+  .svr-wrap.svr-movil .svr-l{position:static;opacity:1;padding:0 var(--gmargin)}
+  .svr-wrap.svr-movil .svr-l li{opacity:1;flex-wrap:wrap;padding:0;margin:0 0 clamp(28px,8vw,44px);cursor:default}
+  .svr-wrap.svr-movil .svr-p{display:none}
+  .svr-wrap.svr-movil .svr-t{font-size:clamp(24px,7vw,34px)}
+  .svr-clip{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#111;margin-top:12px;flex:0 0 100%}   /* celular: no hay lugar (abajo pisa la lista, arriba el manifiesto) */
   .svr-pct b{font-weight:400;display:block;font-size:calc(var(--t6) * 3.2);font-family:"DigitalPaulaContact","Geist Mono",monospace;letter-spacing:.02em}
   .svr-wrap section.blk.manifesto{background:transparent;z-index:2}
   .svr{position:relative;z-index:2;height:100vh;height:100svh;min-height:560px;overflow:hidden}
@@ -5760,6 +5770,13 @@ arreglarViudasHero();
     // RESUMEN DE SERVICIOS: el indice sigue al video (bloques de SVR_T s) y el hover/toque salta al servicio
     (function(){
       const box = document.getElementById('resumen'); if(!box) return;
+      if (innerWidth < 900 && innerHeight > innerWidth) {   // celular vertical: opcion B (ver CSS .svr-movil)
+        const CL = ['services/svc-0.mp4', 'services/svc-1.mp4', 'services/svc-2.mp4', 'services/svc-3.mp4'];
+        document.getElementById('svrWrap').classList.add('svr-movil');
+        const io = new IntersectionObserver(es => es.forEach(e => { const c = e.target; if (e.isIntersecting) { if (!c.src) c.src = c.dataset.src; c.play().catch(()=>{}); } else c.pause(); }), { rootMargin: '200px 0px' });
+        box.querySelectorAll('li').forEach((li, i) => { const c = document.createElement('video'); c.className = 'svr-clip'; c.muted = true; c.loop = true; c.playsInline = true;
+          c.setAttribute('muted', ''); c.setAttribute('playsinline', ''); c.preload = 'none'; c.poster = CL[i].replace('.mp4', '-poster.jpg'); c.dataset.src = CL[i]; c.setAttribute('aria-hidden', 'true'); li.appendChild(c); io.observe(c); });
+        return; }
       const wrap = document.getElementById('svrWrap'), v = wrap.querySelector('video'), L = [...box.querySelectorAll('li')], P = L.map(l => l.querySelector('.svr-p')), SVR_T = 4;
       let u = -1, vis = false;
       L.forEach((l, i) => { const ir = () => { if(i === u) return; try{ v.currentTime = i*SVR_T + .02; }catch(e){} pinta(i); };
@@ -5779,12 +5796,17 @@ arreglarViudasHero();
       const cv = wrap.querySelector('.svr-c'), cx = cv.getContext('2d', {willReadFrequently:true}), pn = wrap.querySelector('.svr-pn');
       let Q = 0, filas = new Float32Array(0), tf = 0;
       // un cuadro del efecto: pixel grande + 1 bit con filas corridas, se limpia con Q
-      function pinta1(){ if(Q > .985 || v.readyState < 2) return; const W = cv.clientWidth, H = cv.clientHeight; if(!W) return;
+      // iPhone/Android no bajan el video con preload: hasta el primer play() readyState queda en 1 y el canvas
+      // del pixelado (que tapa el video) se veia NEGRO. Mientras no haya cuadro se pixela el poster, y al acercarse
+      // se le da play+pausa (mudo, permitido) para que cargue el cuadro 0 (VJ).
+      const pos = new Image(); pos.src = v.getAttribute('poster');
+      let cebado = false; const cebar = () => { if (cebado) return; cebado = true; const pr = v.play(); if (pr) pr.then(() => { if (!corriendo) { v.pause(); try { v.currentTime = 0; } catch(e){} } }).catch(() => { cebado = false; }); };
+      function pinta1(){ const src = v.readyState >= 2 ? v : (pos.complete && pos.naturalWidth ? pos : null); if(Q > .985 || !src) return; const W = cv.clientWidth, H = cv.clientHeight; if(!W) return;
         const d = Q, px = Math.max(1, 70*Math.pow(1-d, 2)), w = Math.max(8, Math.min(640, Math.round(W/px))), h = Math.max(5, Math.round(w*H/W));
         if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; } cv.classList.toggle('px', px >= 3);
-        const vw = v.videoWidth, vh = v.videoHeight, cr = w/h; let sw = vw, sh = vh, sx = 0, sy = 0;
+        const vw = src.videoWidth || src.naturalWidth, vh = src.videoHeight || src.naturalHeight, cr = w/h; let sw = vw, sh = vh, sx = 0, sy = 0;
         if(vw/vh > cr){ sw = vh*cr; sx = (vw-sw)/2; } else { sh = vw/cr; sy = (vh-sh)/2; }
-        cx.drawImage(v, sx, sy, sw, sh, 0, 0, w, h);
+        cx.drawImage(src, sx, sy, sw, sh, 0, 0, w, h);
         const T = 1 - Math.max(0, Math.min(1, (d-.5)/.4)), B = .3 + .7*d; if(T <= 0 && B >= .999) return;
         const now = performance.now(); if(filas.length !== h || now - tf > 420){ tf = now; filas = new Float32Array(h); let y = 0;
           while(y < h){ const n = 1 + (Math.random()*h*.06|0); const sh2 = Math.random() < .22 ? (Math.random()-.5)*w*.18 : 0; for(let j = 0; j < n && y < h; j++, y++) filas[y] = sh2; } }
@@ -5801,7 +5823,8 @@ arreglarViudasHero();
         wrap.style.setProperty('--svr-a', Math.max(0, Math.min(1, (p-(innerWidth <= 760 ? .6 : .45))/.25)).toFixed(3)); // el manifiesto queda sobre negro limpio; el pixelado arranca cuando asoman los servicios
         wrap.style.setProperty('--svr-o', Math.max(0, Math.min(1, (p-.55)/.35)).toFixed(3)); };
       addEventListener('scroll', vista, {passive:true}); addEventListener('resize', vista); if(window.__lenis) window.__lenis.on('scroll', vista); vista();
-      new IntersectionObserver(e => { const antes = vis; vis = e[0].isIntersecting; if(vis && !antes) requestAnimationFrame(k); }).observe(wrap);
+      new IntersectionObserver(e => { const antes = vis; vis = e[0].isIntersecting; if(vis) cebar(); if(vis && !antes) requestAnimationFrame(k); }).observe(wrap);
+      addEventListener('touchstart', () => { if (vis) cebar(); }, { passive: true });   // modo ahorro de iOS: el primer toque habilita el play
       function k(){ if(!vis) return; pinta1(); const t = v.currentTime % (SVR_T*L.length), i = Math.min(L.length-1, Math.floor(t/SVR_T + .001));
         if(i !== u) pinta(i); P.forEach((p, j) => p.style.transform = 'scaleX(' + (j === i ? Math.min(1, t/SVR_T - i) : 0) + ')'); requestAnimationFrame(k); }
     })();
