@@ -2982,6 +2982,33 @@ window.addEventListener('DOMContentLoaded', ()=>{ if(!window.__anclaSeccion) win
     .lt-mail{top:calc(46.4 * var(--u)) !important}
   }
 
+  /* LET'S TALK grilla fina (Paula 2026-12-21: "hay cosas poco alineadas"). Medido en pantalla:
+     las 4 lineas del form iban a 198/144/160 px entre si, los iconos a 107/107/119 px y su base
+     9 px abajo de la linea del mensaje, el mail y la flecha con bases distintas. Ahora:
+       - lineas del form cada 9.02u exactas: 16.94 / 25.96 / 34.98 / 44.00u
+       - iconos: misma linea media, repartidos parejo de punta a punta del ancho del mail,
+         base = linea del mensaje (44u)
+       - mail y flecha de enviar con la misma base (49.5u) */
+  @media(min-width:901px){
+    .lt-email,.lt-tel{top:calc(20.57 * var(--u)) !important;height:calc(5.39 * var(--u)) !important}
+    .lt-subj{top:calc(32.96 * var(--u)) !important}
+    .lt-msg{top:calc(41.84 * var(--u)) !important}
+    /* fila de iconos = mismo ancho que el mail (29 caracteres mono al cuerpo del mail, 1.1u); tamaños = los de antes x.7
+       (antes se achicaban con transform:scale, que corria todo y no dejaba alinear) */
+    .lt-social{left:var(--gmargin) !important;top:calc(42.5 * var(--u)) !important;height:calc(1.5 * var(--u));width:29ch;transform:none !important;
+      font-family:"Geist Mono",ui-monospace,monospace;font-size:calc(1.1 * var(--u));display:flex;justify-content:space-between;align-items:center}
+    .lt-social a:nth-child(n){position:relative !important;left:auto !important;top:auto !important;flex:none}
+    .lt-social a:nth-child(1),.lt-social a:nth-child(4){width:calc(1.5 * var(--u)) !important;height:calc(1.5 * var(--u)) !important}
+    .lt-social a:nth-child(2){width:calc(1.64 * var(--u)) !important;height:calc(1.06 * var(--u)) !important}
+    .lt-social a:nth-child(3){width:calc(1.2 * var(--u)) !important;height:calc(1.2 * var(--u)) !important}
+    .lt-social-lab{top:calc(38.9 * var(--u)) !important}
+    .lt-mail{top:calc(48.42 * var(--u)) !important;line-height:1 !important}
+    .lt-send{top:calc(46.27 * var(--u)) !important}
+    /* la L y la T de Helvetica Heavy traen aire a la izquierda (~.038em): se corre para que el palo quede en el margen como el resto */
+    #contacto .lt-title span{text-indent:-.038em}
+    #contacto .lt-title span + span{text-indent:-.012em}   /* la T trae menos aire que la L */
+  }
+
   /* video del About = link a Instagram (Paula): al hover aparece "// go to (ig) digitalpaula_"
      en mono, centrado, con el mismo gesto de tracking que "// enter the logofolio" */
   a.about-photo{display:block;cursor:pointer}
@@ -3443,8 +3470,8 @@ html.pre-on,html.pre-on body{overflow:hidden}
 (() => { const pre = document.getElementById('pre');
   const forzar = (location.search.match(/[?&]pre=(\d+)/) || [])[1]; // ?pre=4000 la muestra siempre, con ese minimo (para revisar)
   document.documentElement.classList.add('pre-on');
-  const ln = pre.querySelector('.pln'), pn = pre.querySelector('.pn'), t0 = performance.now(), MIN = forzar ? +forzar : 500, MAX = Math.max(3500, MIN);
-  let real = 0, shown = 0, listo = false;
+  const ln = pre.querySelector('.pln'), pn = pre.querySelector('.pn'), MIN = forzar ? +forzar : 1600, MAX = Math.max(3500, MIN);
+  let real = 0, shown = 0, listo = false, t0 = 0;   // t0 = primer cuadro pintado (el HTML es largo: antes la barra arrancaba 'llena' porque el reloj corria mientras se leia la pagina)
   const tareas = [];
   let parcial = 0; const calc = () => { real = (hechas + parcial) / tareas.length; };
   const sumar = pr => { tareas.push(pr.then(() => { hechas++; calc(); }, () => { hechas++; calc(); })); calc(); };
@@ -3459,17 +3486,18 @@ html.pre-on,html.pre-on body{overflow:hidden}
   sumar(new Promise(r => addEventListener('DOMContentLoaded', () => { document.querySelectorAll('.hero video').forEach(window.__preVideo);
     document.querySelectorAll('.hero img').forEach(im => sumar(im.complete ? Promise.resolve() : new Promise(q => { im.addEventListener('load', q, {once:true}); im.addEventListener('error', q, {once:true}); })));
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(r); })));
-  function paso(){ const t = performance.now() - t0, techo = Math.min(1, t / MIN);
-    if (parcial >= .79 && parcial < .97) { parcial = Math.min(.97, parcial + .0012); calc(); }
-    const meta = listo ? 1 : Math.min(real, .97);
-    shown += (meta - shown) * .25; if (shown > .995) shown = 1;
+  let tp = 0;
+  function paso(){ const ahora = performance.now(); if (!t0) t0 = tp = ahora; const dt = Math.min(.1, (ahora - tp) / 1000); tp = ahora; const t = ahora - t0, techo = Math.min(1, t / MIN);
+    if (parcial >= .79 && parcial < .97) { parcial = Math.min(.97, parcial + dt * .07); calc(); }
+    const meta = Math.min(techo, listo ? 1 : Math.min(real, .97));   // techo: se ve avanzar aunque todo venga de la cache
+    shown += (meta - shown) * (1 - Math.exp(-dt * 14));   // por tiempo, no por cuadro: igual de fluida aunque la compu dibuje lento if (shown > .995) shown = 1;
     ln.style.transform = 'scaleX(' + shown + ')'; pn.textContent = String(Math.round(shown * 100)).padStart(3, '0') + '%';
     if (!listo && ((real >= 1 && t >= MIN) || t >= MAXr)) listo = true;
-    if (listo && shown >= 1) return abrir();
+    if (listo && techo >= 1 && shown >= 1) return abrir();
     setTimeout(paso, 16); }
   function abrir(){ setTimeout(() => { pre.classList.add('abre'); document.documentElement.classList.remove('pre-on'); if (window.__lenis) window.__lenis.start(); }, 150);
     setTimeout(() => pre.remove(), 1000); }
-  paso();
+  requestAnimationFrame(paso);
 })();
 </script>
 <div class="scue" aria-hidden="true"><span data-es="scroll" data-it="scroll" data-deu="scroll">scroll</span><i></i></div>
