@@ -420,11 +420,16 @@ vec3 skinTone(vec3 p, sampler2D pt){ vec3 b = abs(p); b /= (b.x + b.y + b.z);
   });
   rig.add(shell);
   if (LOOK === 4) rig.children.forEach(o => { if (o !== eye) o.visible = false; });
-  document.getElementById('load').style.opacity = 0;
-  canvas.classList.add('on');
-  intro();
-  // a la pantalla de carga de la portada: listo recien cuando ya se dibujo el ojo con el modelo
-  requestAnimationFrame(() => requestAnimationFrame(() => aPadre({ t: 'eyelisto' })));
+  // ARMADO SIN CONGELAR: antes el primer render compilaba todos los shaders y subia las texturas de golpe y la
+  // pagina quedaba trabada varios segundos. Ahora se compila en paralelo (compileAsync) y las texturas se suben
+  // de a una por cuadro; recien ahi se dibuja y se avisa a la portada.
+  const texs = new Set(); scene.traverse(o => { const ms = o.material ? [].concat(o.material) : []; ms.forEach(m => Object.values(m).forEach(v => { if (v && v.isTexture) texs.add(v); })); });
+  if (scene.environment) texs.add(scene.environment);
+  const subir = [...texs];
+  const listoYa = () => { armado = true; document.getElementById('load').style.opacity = 0; canvas.classList.add('on'); intro();
+    requestAnimationFrame(() => requestAnimationFrame(() => aPadre({ t: 'eyelisto' }))); };
+  const unaTex = () => { if (!subir.length) return listoYa(); try { renderer.initTexture(subir.shift()); } catch (e) {} setTimeout(unaTex, 0); };
+  renderer.compileAsync(scene, camera).then(() => renderer.compileAsync(POST.s, POST.c)).catch(() => {}).then(unaTex);
 }, (e) => { if (e.total) { document.getElementById('pct').textContent = Math.round(e.loaded / e.total * 100); aPadre({ t: 'eyeprog', p: e.loaded / e.total }); } },
    (err) => { document.getElementById('load').textContent = 'GLB ERR ' + err.message; aPadre({ t: 'eyelisto' }); });
 
@@ -504,8 +509,10 @@ let visible = true, frames = 0, fpsT = 0;
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
 let heroVisible = true;   // embebido: el canvas siempre 'se ve' dentro del iframe; la portada avisa si el header esta en pantalla
 
+let armado = false;
 function tick() {
   requestAnimationFrame(tick);
+  if (!armado) { clock.getDelta(); return; }
   if (!window.__force && (!visible || !heroVisible || document.hidden)) { clock.getDelta(); return; }
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime, nowS = performance.now() / 1000;   // nowS: mismo reloj que lastInput y flip (antes se mezclaban y la ventana no aparecia)
   // si va lento, baja la resolucion (una vez por segundo)

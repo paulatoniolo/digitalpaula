@@ -933,8 +933,8 @@ window.addEventListener('DOMContentLoaded', ()=>{ if(!window.__anclaSeccion) win
        27.8: el CTA, que es un bloque, se ubicaba segun esa altura calculada y no segun
        donde termina el texto, y el error se acumulaba un renglon tras otro (en aleman, con
        10 renglones, terminaba tapando la ultima frase). */
-    .manifesto-lines{display:block;text-align:center;
-      font-size:clamp(23px,6.5vw,29px);line-height:1}
+    .manifesto-lines{display:block;text-align:center;text-wrap:balance;
+      font-size:clamp(23px,6.5vw,29px);line-height:1}   /* balance: sin palabras sueltas en un renglon ("creating" sola, Paula) */
     /* el :not(.ml-cta) NO es decorativo: .ml-cta tambien lleva la clase ml-line, y estos
        selectores por idioma tienen especificidad (0,2,0) — le ganaban a .ml-cta{display:block}
        (0,1,0) y dejaban el cierre como inline en es/it/de, fluyendo dentro del parrafo y con
