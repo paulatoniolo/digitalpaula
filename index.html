@@ -4038,10 +4038,10 @@ html.pre-on,html.pre-on body{overflow:hidden}
           </div>
           <div class="wrow-fold"><div class="wrow-fold-inner">
             <div class="wrow-thumbs">
-              <button class="wrow-thumb"><img src="work/boota/b.jpg" alt="Boota" loading="lazy"></button>
+              <button class="wrow-thumb"><video src="work/boota/t-boota-lapiz.mp4" poster="work/boota/t-boota-lapiz-poster.jpg" muted="" loop="" playsinline="" preload="none" aria-label="Boota"></video></button>
+              <button class="wrow-thumb"><video src="work/boota/t-boota-estrella.mp4" poster="work/boota/t-boota-estrella-poster.jpg" muted="" loop="" playsinline="" preload="none" aria-label="Boota"></video></button>
+              <button class="wrow-thumb"><video src="work/boota/t-boota-gotico.mp4" poster="work/boota/t-boota-gotico-poster.jpg" muted="" loop="" playsinline="" preload="none" aria-label="Boota"></video></button>
               <button class="wrow-thumb"><img src="work/boota/a.jpg" alt="Boota" loading="lazy"></button>
-              <button class="wrow-thumb"><img src="work/boota/c.jpg" alt="Boota" loading="lazy"></button>
-              <button class="wrow-thumb"><img src="work/boota/gothic-blue.jpg" alt="Boota" loading="lazy"></button>
             </div>
           </div></div>
           <div class="wrow-cta" aria-hidden="true"><span class="wc-abrir" data-es="// tocá para ver" data-it="// tocca per vedere" data-deu="// tippen zum ansehen">// tap to see</span><span class="wc-entrar" data-es="// ver proyecto →" data-it="// vedi progetto →" data-deu="// projekt ansehen →">// view project →</span></div>
@@ -5799,6 +5799,11 @@ arreglarViudasHero();
     // ojo del hero — que es lo primero que se ve. Ahora van con preload="none" y arrancan
     // recien cuando entran en pantalla, igual que las miniaturas de proyecto.
     document.querySelectorAll('.wrow-thumb video, .vid-io').forEach(v=> vidIO.observe(v));
+    // reintento: con el equipo cargado un play() puede fallar una vez y el video quedaba quieto para siempre
+    const enVista = new Set();
+    const reIO = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? enVista.add(e.target) : enVista.delete(e.target)), {threshold:0});
+    document.querySelectorAll('.wrow-thumb video').forEach(v=> reIO.observe(v));
+    setInterval(()=>{ if(!document.hidden) enVista.forEach(v=>{ if(!v.paused) return; if(v.error) v.load(); v.play().catch(()=>{}); }); }, 900);
     // y se empiezan a BAJAR una pantalla y media antes de llegar (Paula 2026-12-21: "los videos no
     // corren": arrancaban 1 a 4,5 s tarde porque recien se pedian al verlos)
     const preIO = new IntersectionObserver(es => es.forEach(e => {
