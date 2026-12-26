@@ -3176,14 +3176,14 @@ window.addEventListener('DOMContentLoaded', ()=>{ if(!window.__anclaSeccion) win
 
   /* ---------- RESUMEN DE SERVICIOS (video a sangre + indice que corre) ---------- */
   /* z-index 11: el hero (z 10) se corria por encima de la primera linea del manifiesto y la cortaba */
-  .svr-wrap{position:relative;background:#000;z-index:11}
+  .svr-wrap,.mani-wrap{position:relative;background:#000;z-index:11}
   /* salida del manifiesto (Paula: "que vaya desapareciendo por linea con blur de a poco"): cada
      renglon va envuelto en .mlw y el JS le pone blur+opacidad al acercarse al borde de arriba.
      Es un envoltorio aparte porque GSAP ya usa opacity/filter de .ml-line para la entrada. */
   .mlw{will-change:filter,opacity}
   @media (max-width:760px){.mlw{display:contents}}
   /* funde el borde de abajo del hero (Paula: "se sigue viendo cortado") */
-  .svr-wrap::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:35vh;z-index:1;pointer-events:none;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.55) 55%,#000)}
+  .mani-wrap::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:35vh;z-index:1;pointer-events:none;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.55) 55%,#000)}
   /* sticky no funciona aca (algun ancestro con overflow lo anula): el JS lo acompaña con translateY */
   .svr-bg{position:absolute;left:0;right:0;top:0;height:100vh;height:100svh;overflow:hidden;z-index:0;will-change:transform;-webkit-mask-image:linear-gradient(transparent,#000 var(--svr-m,0%));mask-image:linear-gradient(transparent,#000 var(--svr-m,0%))}
   /* Paula 2026-12-21: opcion 4 "pixelado -> nitido" pero "con algun threshold o algo q lo rompa byn":
@@ -3206,7 +3206,10 @@ window.addEventListener('DOMContentLoaded', ()=>{ if(!window.__anclaSeccion) win
   .svr-wrap.svr-movil .svr-t{font-size:clamp(24px,7vw,34px)}
   .svr-clip{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#111;margin-top:12px;flex:0 0 100%}   /* celular: no hay lugar (abajo pisa la lista, arriba el manifiesto) */
   .svr-pct b{font-weight:400;display:block;font-size:calc(var(--t6) * 3.2);font-family:"DigitalPaulaContact","Geist Mono",monospace;letter-spacing:.02em}
-  .svr-wrap section.blk.manifesto{background:transparent;z-index:2}
+  /* servicios y about quedaron pegados (26/12): dos videos a sangre, se funden a negro en la union */
+  .svr-wrap:not(.svr-movil)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26vh;z-index:1;pointer-events:none;background:linear-gradient(rgba(0,0,0,0),#000)}
+  .about-v2::before{content:"" !important;display:block !important;position:absolute !important;inset:0 0 auto 0 !important;width:auto !important;height:26vh !important;z-index:2 !important;pointer-events:none;opacity:1 !important;filter:none !important;transform:none !important;background:linear-gradient(#000,rgba(0,0,0,0)) !important}
+  .mani-wrap section.blk.manifesto{background:transparent;z-index:2}
   .svr{position:relative;z-index:2;height:100vh;height:100svh;min-height:560px;overflow:hidden}
   .svr-l{opacity:var(--svr-o,0)}
   .svr-bg::after,.svr-x{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--svr-o,0);background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.25) 52%,transparent 75%)}
@@ -3699,11 +3702,7 @@ html.pre-on,html.pre-on body{overflow:hidden}
     </div>
   </section>
 
-  <!-- MANIFESTO + RESUMEN comparten un video de fondo (Paula 2026-12-21: "el video detras del
-       manifiesto, oscuro y borroso"): .svr-bg es sticky y queda detras de las dos; al bajar hacia
-       #resumen se aclara y enfoca (JS "RESUMEN DE SERVICIOS"). -->
-  <div class="svr-wrap" id="svrWrap">
-  <div class="svr-bg" aria-hidden="true"><video class="svr-v" src="services/resumen.mp4" poster="services/resumen-poster.jpg" muted="" loop="" playsinline="" preload="none"></video><canvas class="svr-c px"></canvas><p class="svr-pct"><span data-es="// scrolleá para revelar" data-it="// scorri per rivelare" data-deu="// scrollen zum enthüllen">// scroll to reveal</span><b class="svr-pn">00%</b></p></div>
+  <div class="mani-wrap">
   <!-- ============ MANIFESTO ============ -->
   <section class="blk ink manifesto" id="manifesto">
     <div class="inner">
@@ -3713,19 +3712,6 @@ html.pre-on,html.pre-on body{overflow:hidden}
         <p class="ml-line ml-cta"><a href="#contacto" data-es="Hagamos que tu &lt;b&gt;próximo proyecto&lt;/b&gt; sea uno de ellos." data-it="Facciamo in modo che il tuo &lt;b&gt;prossimo progetto&lt;/b&gt; sia uno di questi." data-deu="Lass uns dein &lt;b&gt;nächstes Projekt&lt;/b&gt; zu einem davon machen.">Let's make your <b>next project</b> one of&nbsp;them.</a></p>
       </div>
     </div>
-  </section>
-
-  <!-- ============ RESUMEN DE SERVICIOS (Paula 2026-12-21, opcion 1 "el indice corre con el video",
-       "ponela antes del portfolio"). services/resumen.mp4 = 4 bloques de 4 s en el orden de la lista
-       (lo arma D:/DIGITALPAULA/resumen_servicios/proceso/corte.py). Web Design queda afuera hasta SEMA.
-       Si cambia la cantidad de servicios o su duracion, tocar SVR_T / la lista aca abajo. ============ -->
-  <section class="svr" id="resumen" aria-label="Services">
-    <ul class="svr-l">
-        <li data-i="0"><span class="svr-n">[01]</span><span class="svr-t" data-es="VJ y Visuales en Vivo" data-it="VJ e Visual Live" data-deu="VJ &amp; Live Visuals">VJ &amp; Live Visuals</span><b class="svr-p"></b></li>
-        <li data-i="1"><span class="svr-n">[02]</span><span class="svr-t" data-es="Branding" data-it="Branding" data-deu="Branding">Branding</span><b class="svr-p"></b></li>
-        <li data-i="2"><span class="svr-n">[03]</span><span class="svr-t" data-es="Dirección Creativa" data-it="Direzione Creativa" data-deu="Kreativdirektion">Creative Direction</span><b class="svr-p"></b></li>
-        <li data-i="3"><span class="svr-n">[04]</span><span class="svr-t" data-es="3D y Motion" data-it="3D e Motion" data-deu="3D &amp; Motion">3D &amp; Motion</span><b class="svr-p"></b></li>
-    </ul>
   </section>
   </div>
 
@@ -3763,7 +3749,37 @@ html.pre-on,html.pre-on body{overflow:hidden}
         <!-- is-open: el primer proyecto arranca ya desplegado, como pista de que el resto
              de las filas hace lo mismo al pasar el mouse (pedido de Paula). -->
         <!-- orden elegido por Paula (2026-10-12): Universe, 492, Boota, Ruido y Orden, Malika, Camalote -->
-        <article class="wrow is-open" data-project="bob-tosh" data-cat="vj">
+        <article class="wrow is-open" data-project="ruido-y-orden" data-cat="branding">
+          <div class="wrow-head">
+            <div class="wrow-col wrow-col-client">
+              <span class="wrow-k" data-es="Cliente" data-it="Cliente" data-deu="Kunde">Client</span>
+              <h3 class="wrow-name">Ruido y Orden</h3>
+            </div>
+            <div class="wrow-col wrow-col-meta">
+              <span class="wrow-k" data-es="Industria" data-it="Settore" data-deu="Branche">Industry</span>
+              <span class="wrow-v" data-es="Podcast" data-it="Podcast" data-deu="Podcast">Podcast</span>
+            </div>
+            <div class="wrow-col wrow-col-meta">
+              <span class="wrow-k" data-es="Año" data-it="Anno" data-deu="Jahr">Year</span>
+              <span class="wrow-v">2026</span>
+            </div>
+            <div class="wrow-col wrow-col-meta wrow-col-loc"><span class="wrow-k" data-es="Ubicación" data-it="Località" data-deu="Standort">Location</span><span class="wrow-v">Santa Fe</span></div>
+            <div class="wrow-col wrow-col-meta wrow-col-role">
+              <span class="wrow-k" data-es="Rol" data-it="Ruolo" data-deu="Rolle">Role</span>
+              <span class="wrow-v" data-es="Identidad de marca, manual de marca, motion" data-it="Identità di marca, brand guidelines, motion" data-deu="Markenidentität, Brand Guidelines, Motion">Brand Identity, Brand Guidelines, Motion</span>
+            </div>
+          </div>
+          <div class="wrow-fold"><div class="wrow-fold-inner">
+            <div class="wrow-thumbs">
+              <button class="wrow-thumb"><video src="work/ruido-y-orden/t-ryo-sistema.mp4" poster="work/ruido-y-orden/t-ryo-sistema-poster.jpg" muted="" loop="" playsinline="" preload="none" aria-label="Ruido y Orden"></video></button>
+              <button class="wrow-thumb"><video src="work/ruido-y-orden/t-ryo-puntos.mp4" poster="work/ruido-y-orden/t-ryo-puntos-poster.jpg" muted="" loop="" playsinline="" preload="none" aria-label="Ruido y Orden"></video></button>
+              <button class="wrow-thumb"><video src="work/ruido-y-orden/t-ryo-piezas.mp4" poster="work/ruido-y-orden/t-ryo-piezas-poster.jpg" muted="" loop="" playsinline="" preload="none" aria-label="Ruido y Orden"></video></button>
+              <button class="wrow-thumb"><img src="work/ruido-y-orden/t-mic.jpg" alt="Ruido y Orden" loading="lazy"></button>
+            </div>
+          </div></div>
+          <div class="wrow-cta" aria-hidden="true"><span class="wc-abrir" data-es="// tocá para ver" data-it="// tocca per vedere" data-deu="// tippen zum ansehen">// tap to see</span><span class="wc-entrar" data-es="// ver proyecto →" data-it="// vedi progetto →" data-deu="// projekt ansehen →">// view project →</span></div>
+        </article>
+        <article class="wrow" data-project="bob-tosh" data-cat="vj">
           <div class="wrow-head">
             <div class="wrow-col wrow-col-client">
               <span class="wrow-k" data-es="Cliente" data-it="Cliente" data-deu="Kunde">Client</span>
@@ -4026,36 +4042,6 @@ html.pre-on,html.pre-on body{overflow:hidden}
               <button class="wrow-thumb"><img src="work/boota/a.jpg" alt="Boota" loading="lazy"></button>
               <button class="wrow-thumb"><img src="work/boota/c.jpg" alt="Boota" loading="lazy"></button>
               <button class="wrow-thumb"><img src="work/boota/gothic-blue.jpg" alt="Boota" loading="lazy"></button>
-            </div>
-          </div></div>
-          <div class="wrow-cta" aria-hidden="true"><span class="wc-abrir" data-es="// tocá para ver" data-it="// tocca per vedere" data-deu="// tippen zum ansehen">// tap to see</span><span class="wc-entrar" data-es="// ver proyecto →" data-it="// vedi progetto →" data-deu="// projekt ansehen →">// view project →</span></div>
-        </article>
-        <article class="wrow" data-project="ruido-y-orden" data-cat="branding">
-          <div class="wrow-head">
-            <div class="wrow-col wrow-col-client">
-              <span class="wrow-k" data-es="Cliente" data-it="Cliente" data-deu="Kunde">Client</span>
-              <h3 class="wrow-name">Ruido y Orden</h3>
-            </div>
-            <div class="wrow-col wrow-col-meta">
-              <span class="wrow-k" data-es="Industria" data-it="Settore" data-deu="Branche">Industry</span>
-              <span class="wrow-v" data-es="Podcast" data-it="Podcast" data-deu="Podcast">Podcast</span>
-            </div>
-            <div class="wrow-col wrow-col-meta">
-              <span class="wrow-k" data-es="Año" data-it="Anno" data-deu="Jahr">Year</span>
-              <span class="wrow-v">2026</span>
-            </div>
-            <div class="wrow-col wrow-col-meta wrow-col-loc"><span class="wrow-k" data-es="Ubicación" data-it="Località" data-deu="Standort">Location</span><span class="wrow-v">Santa Fe</span></div>
-            <div class="wrow-col wrow-col-meta wrow-col-role">
-              <span class="wrow-k" data-es="Rol" data-it="Ruolo" data-deu="Rolle">Role</span>
-              <span class="wrow-v" data-es="Identidad de marca, manual de marca, motion" data-it="Identità di marca, brand guidelines, motion" data-deu="Markenidentität, Brand Guidelines, Motion">Brand Identity, Brand Guidelines, Motion</span>
-            </div>
-          </div>
-          <div class="wrow-fold"><div class="wrow-fold-inner">
-            <div class="wrow-thumbs">
-              <button class="wrow-thumb"><video src="work/ruido-y-orden/intro-liviano.mp4" poster="work/ruido-y-orden/intro-poster.jpg" muted="" loop="" playsinline="" preload="none" aria-label="Ruido y Orden"></video></button>
-              <button class="wrow-thumb"><img src="work/ruido-y-orden/t-stickers.jpg" alt="Ruido y Orden" loading="lazy"></button>
-              <button class="wrow-thumb"><img src="work/ruido-y-orden/t-mic.jpg" alt="Ruido y Orden" loading="lazy"></button>
-              <button class="wrow-thumb"><img src="work/ruido-y-orden/t-poster.jpg" alt="Ruido y Orden" loading="lazy"></button>
             </div>
           </div></div>
           <div class="wrow-cta" aria-hidden="true"><span class="wc-abrir" data-es="// tocá para ver" data-it="// tocca per vedere" data-deu="// tippen zum ansehen">// tap to see</span><span class="wc-entrar" data-es="// ver proyecto →" data-it="// vedi progetto →" data-deu="// projekt ansehen →">// view project →</span></div>
@@ -4416,6 +4402,22 @@ html.pre-on,html.pre-on body{overflow:hidden}
     <span class="lfx-fade" aria-hidden="true"></span>
     <span class="lfx-txt" data-es="// entrá al logofolio" data-it="// entra nel logofolio" data-deu="// zum logofolio">// enter the logofolio</span>
   </a>
+
+  <!-- ============ RESUMEN DE SERVICIOS (Paula 2026-12-21, opcion 1 "el indice corre con el video",
+       "ponela antes del portfolio"; el 26/12 pidio que vaya DESPUES de todos los trabajos: selected, more projects, logofolio, servicios). services/resumen.mp4 = 4 bloques de 4 s en el orden de la lista
+       (lo arma D:/DIGITALPAULA/resumen_servicios/proceso/corte.py). Web Design queda afuera hasta SEMA.
+       Si cambia la cantidad de servicios o su duracion, tocar SVR_T / la lista aca abajo. ============ -->
+  <div class="svr-wrap" id="svrWrap">
+  <div class="svr-bg" aria-hidden="true"><video class="svr-v" src="services/resumen.mp4?v=11" poster="services/resumen-poster.jpg?v=11" muted="" loop="" playsinline="" preload="none"></video><canvas class="svr-c px"></canvas><p class="svr-pct"><span data-es="// scrolleá para revelar" data-it="// scorri per rivelare" data-deu="// scrollen zum enthüllen">// scroll to reveal</span><b class="svr-pn">00%</b></p></div>
+  <section class="svr" id="resumen" aria-label="Services">
+    <ul class="svr-l">
+        <li data-i="0"><span class="svr-n">[01]</span><span class="svr-t" data-es="VJ y Visuales en Vivo" data-it="VJ e Visual Live" data-deu="VJ &amp; Live Visuals">VJ &amp; Live Visuals</span><b class="svr-p"></b></li>
+        <li data-i="1"><span class="svr-n">[02]</span><span class="svr-t" data-es="Branding" data-it="Branding" data-deu="Branding">Branding</span><b class="svr-p"></b></li>
+        <li data-i="2"><span class="svr-n">[03]</span><span class="svr-t" data-es="Dirección Creativa" data-it="Direzione Creativa" data-deu="Kreativdirektion">Creative Direction</span><b class="svr-p"></b></li>
+        <li data-i="3"><span class="svr-n">[04]</span><span class="svr-t" data-es="3D y Motion" data-it="3D e Motion" data-deu="3D &amp; Motion">3D &amp; Motion</span><b class="svr-p"></b></li>
+    </ul>
+  </section>
+  </div>
 
   <!-- ============ SERVICIOS ============ -->
   <!-- Paula 2026-12-21: "esta de mas esto" -> oculta, la reemplaza #resumen (no borrada por si vuelve) -->
@@ -5812,7 +5814,7 @@ arreglarViudasHero();
     (function(){
       const box = document.getElementById('resumen'); if(!box) return;
       if (innerWidth < 900 && innerHeight > innerWidth) {   // celular vertical: opcion B (ver CSS .svr-movil)
-        const CL = ['services/svc-0.mp4', 'services/svc-1.mp4', 'services/svc-2.mp4', 'services/svc-3.mp4'];
+        const CL = ['services/svc-0.mp4?v=11', 'services/svc-1.mp4', 'services/svc-2.mp4', 'services/svc-3.mp4'];
         document.getElementById('svrWrap').classList.add('svr-movil');
         const io = new IntersectionObserver(es => es.forEach(e => { const c = e.target; if (e.isIntersecting) { if (!c.src) c.src = c.dataset.src; c.play().catch(()=>{}); } else c.pause(); }), { rootMargin: '200px 0px' });
         box.querySelectorAll('li').forEach((li, i) => { const c = document.createElement('video'); c.className = 'svr-clip'; c.muted = true; c.loop = true; c.playsInline = true;
@@ -5829,7 +5831,7 @@ arreglarViudasHero();
       const bg = wrap.querySelector('.svr-bg');
       // Paula: "q cuando scrollear vj aparezca si o si primero": mientras se revela queda quieto en el
       // cuadro 0 (VJ) y arranca recien cuando el video queda limpio; al salir de pantalla vuelve a 0.
-      if (innerWidth < 900 || (navigator.connection && navigator.connection.saveData)) v.src = 'services/resumen-720.mp4';
+      if (innerWidth < 900 || (navigator.connection && navigator.connection.saveData)) v.src = 'services/resumen-720.mp4?v=11';
       v.preload = 'auto';
       let corriendo = false;
       const control = q => { if (q > .9) { if (!corriendo) { corriendo = true; v.play().catch(()=>{}); } }
@@ -5866,7 +5868,8 @@ arreglarViudasHero();
       addEventListener('scroll', vista, {passive:true}); addEventListener('resize', vista); if(window.__lenis) window.__lenis.on('scroll', vista); vista();
       new IntersectionObserver(e => { const antes = vis; vis = e[0].isIntersecting; if(vis) cebar(); if(vis && !antes) requestAnimationFrame(k); }).observe(wrap);
       addEventListener('touchstart', () => { if (vis) cebar(); }, { passive: true });   // modo ahorro de iOS: el primer toque habilita el play
-      function k(){ if(!vis) return; pinta1(); const t = v.currentTime % (SVR_T*L.length), i = Math.min(L.length-1, Math.floor(t/SVR_T + .001));
+      let reint = 0;   // si el play fallo o quedo pausado (equipo cargado, video a medio bajar), se vuelve a pedir
+      function k(){ if(!vis) return; if(corriendo && v.paused && performance.now() - reint > 600){ reint = performance.now(); v.play().catch(()=>{}); } pinta1(); const t = v.currentTime % (SVR_T*L.length), i = Math.min(L.length-1, Math.floor(t/SVR_T + .001));
         if(i !== u) pinta(i); P.forEach((p, j) => p.style.transform = 'scaleX(' + (j === i ? Math.min(1, t/SVR_T - i) : 0) + ')'); requestAnimationFrame(k); }
     })();
   }
