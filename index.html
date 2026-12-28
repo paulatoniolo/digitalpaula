@@ -4046,6 +4046,35 @@ html.pre-on,html.pre-on body{overflow:hidden}
           </div></div>
           <div class="wrow-cta" aria-hidden="true"><span class="wc-abrir" data-es="// tocá para ver" data-it="// tocca per vedere" data-deu="// tippen zum ansehen">// tap to see</span><span class="wc-entrar" data-es="// ver proyecto →" data-it="// vedi progetto →" data-deu="// projekt ansehen →">// view project →</span></div>
         </article>
+        <article class="wrow" data-project="sema" data-cat="branding">
+          <div class="wrow-head">
+            <div class="wrow-col wrow-col-client">
+              <span class="wrow-k" data-es="Cliente" data-it="Cliente" data-deu="Kunde">Client</span>
+              <h3 class="wrow-name">Sema</h3>
+            </div>
+            <div class="wrow-col wrow-col-meta">
+              <span class="wrow-k" data-es="Industria" data-it="Settore" data-deu="Branche">Industry</span>
+              <span class="wrow-v" data-es="Asociación civil de salud" data-it="Associazione per la salute" data-deu="Gesundheitsverein">Health Association</span>
+            </div>
+            <div class="wrow-col wrow-col-meta">
+              <span class="wrow-k" data-es="Año" data-it="Anno" data-deu="Jahr">Year</span>
+              <span class="wrow-v">2026</span>
+            </div>
+            <div class="wrow-col wrow-col-meta wrow-col-loc"><span class="wrow-k" data-es="Ubicación" data-it="Località" data-deu="Standort">Location</span><span class="wrow-v">Paraná</span></div><div class="wrow-col wrow-col-meta wrow-col-role">
+              <span class="wrow-k" data-es="Rol" data-it="Ruolo" data-deu="Rolle">Role</span>
+              <span class="wrow-v" data-es="Identidad de marca" data-it="Identità di Marca" data-deu="Markenidentität">Brand Identity</span>
+            </div>
+          </div>
+          <div class="wrow-fold"><div class="wrow-fold-inner">
+            <div class="wrow-thumbs">
+              <button class="wrow-thumb"><video src="work/sema/t-sema-m.mp4" poster="work/sema/t-sema-m-poster.jpg" muted="" loop="" playsinline="" preload="none" aria-label="Sema"></video></button>
+              <button class="wrow-thumb"><video src="work/sema/t-sema-sistema.mp4" poster="work/sema/t-sema-sistema-poster.jpg" muted="" loop="" playsinline="" preload="none" aria-label="Sema"></video></button>
+              <button class="wrow-thumb"><video src="work/sema/t-sema-piezas.mp4" poster="work/sema/t-sema-piezas-poster.jpg" muted="" loop="" playsinline="" preload="none" aria-label="Sema"></video></button>
+              <button class="wrow-thumb"><img src="work/sema/tarjetas.jpg" alt="Sema" loading="lazy"></button>
+            </div>
+          </div></div>
+          <div class="wrow-cta" aria-hidden="true"><span class="wc-abrir" data-es="// tocá para ver" data-it="// tocca per vedere" data-deu="// tippen zum ansehen">// tap to see</span><span class="wc-entrar" data-es="// ver proyecto →" data-it="// vedi progetto →" data-deu="// projekt ansehen →">// view project →</span></div>
+        </article>
         <article class="wrow" data-project="malika" data-cat="branding">
           <div class="wrow-head">
             <div class="wrow-col wrow-col-client">
@@ -6291,6 +6320,7 @@ arreglarViudasHero();
   const B = l => `work/boota/${l}.jpg`;
   const C = l => `work/camalote-seeds/${l}.jpg`;
   const MK = l => `work/malika/${l}.jpg`;
+  const SE = l => `work/sema/${l}.jpg`;
   const Y  = l => `work/yotto-set/${l}.mp4`;
   const RY = l => `work/ruido-y-orden/${l}.jpg`;
   const UN = l => `work/universe/${l}.jpg`;
@@ -6497,6 +6527,42 @@ arreglarViudasHero();
         { type:'img', src:IMG('tee'), ar:'10/7' },
         { type:'pair', src:[IMG('hoodie'),IMG('mug')], ar:'4/5' },
         { type:'pair', src:[IMG('duffle'),IMG('tote')], ar:'4/3' }
+      ]
+    },
+    'sema': {
+      name: 'Sema',
+      year: '2026',
+      role: { en:'Brand identity', es:'Identidad de marca', it:'Identità di marca', deu:'Markenidentität' },
+      cat: { en:'Branding', es:'Branding', it:'Branding', deu:'Branding' },
+      location: 'Paraná',
+      // OJO: SEMA es una organizacion de salud con reglamento de comunicacion propio. Nada de
+      // producto, consumo, precios ni personas sin autorizacion, y el texto no nombra cultivo.
+      blocks: [
+        { type:'text', lede:true, label:{en:'What they wanted',es:'Qué quería el cliente'},
+          en:'Sema is a non-profit health association that stands by patients and their families. It had to be taken seriously by an institution and still feel <b>close to a person.</b>',
+          es:'Sema es una asociación civil de salud que acompaña a pacientes y a sus familias. Tenía que ser seria para una institución y, a la vez, <b>cercana para una persona.</b>',
+          it:'Sema è un’associazione senza scopo di lucro che accompagna i pazienti e le loro famiglie. Doveva essere seria per un’istituzione e allo stesso tempo <b>vicina a una persona.</b>',
+          deu:'Sema ist ein gemeinnütziger Gesundheitsverein, der Patienten und ihre Familien begleitet. Die Marke musste für eine Institution seriös sein und zugleich <b>nah am Menschen.</b>' },
+        { type:'video', src:'work/sema/sema-m.mp4', ar:'16/10' },
+        { type:'img', src:SE('logo'), ar:'16/9' },
+        { type:'text', col:2, label:{en:'How I solved it',es:'Cómo lo resolví'},
+          en:'The symbol was already inside the name. I took the <b>m</b> of Sema and opened it into three soft shapes that stay together: two that hold, one in the middle. It works alone, on top of the word, or as a letter inside a sentence.',
+          es:'El símbolo ya estaba adentro del nombre. Tomé la <b>m</b> de Sema y la abrí en tres formas blandas que siguen juntas: dos que sostienen y una en el medio. Funciona sola, arriba de la palabra o como una letra más adentro de una frase.',
+          it:'Il simbolo era già dentro il nome. Ho preso la <b>m</b> di Sema e l’ho aperta in tre forme morbide che restano insieme: due che sostengono e una al centro. Funziona da sola, sopra la parola o come una lettera dentro una frase.',
+          deu:'Das Symbol steckte schon im Namen. Ich habe das <b>m</b> von Sema in drei weiche Formen geöffnet, die zusammenbleiben: zwei, die halten, und eine in der Mitte. Es funktioniert allein, über dem Wort oder als Buchstabe in einem Satz.' },
+        { type:'img', src:SE('construccion'), ar:'16/9' },
+        { type:'pair', src:[SE('logo-colores'),SE('versiones')], ar:'16/9' },
+        { type:'video', src:'work/sema/sema-sistema.mp4', ar:'16/10' },
+        { type:'pair', src:[SE('paleta'),SE('tipografia')], ar:'16/9' },
+        { type:'text', col:3, label:{en:'The rollout',es:'El despliegue'},
+          en:'Pink and cocoa instead of the green everyone expects, from the letterhead to the door. <b>Warm, and still official.</b>',
+          es:'Rosa y cacao en lugar del verde que todos esperan, de la hoja membretada a la puerta. <b>Cálida, y sigue siendo institucional.</b>',
+          it:'Rosa e cacao al posto del verde che tutti si aspettano, dalla carta intestata alla porta. <b>Calda, e comunque istituzionale.</b>',
+          deu:'Rosa und Kakao statt des Grüns, das alle erwarten, vom Briefpapier bis zur Tür. <b>Warm und trotzdem offiziell.</b>' },
+        { type:'img', src:SE('cinta'), ar:'16/9' },
+        { type:'pair', src:[SE('tarjetas'),SE('membrete')], ar:'16/9' },
+        { type:'pair', src:[SE('cuaderno'),SE('folletos')], ar:'16/9' },
+        { type:'pair', src:[SE('seis'),SE('puerta')], ar:'16/9' }
       ]
     },
     'malika': {
